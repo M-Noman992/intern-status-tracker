@@ -47,12 +47,23 @@ jobs:
           pip install pytest httpx
 
       # 4. Asal Tests Run karna (Alembic se database update kar ke)
+      # 4. Asal Tests Run karna (Bulletproof DB Connection)
       - name: Run Pytest
         env:
           DATABASE_URL: postgresql://intern_admin:securepassword123@localhost:5432/intern_tracker_db
         run: |
           cd backend
-          # Alembic ko localhost par point karne ke liye sed command ka use
-          sed -i 's/@db:5432/@localhost:5432/g' alembic.ini
+          
+          # 1. CI ke andar apna ek temporary .env file banana
+          echo "DATABASE_URL=postgresql://intern_admin:securepassword123@localhost:5432/intern_tracker_db" > .env
+          
+          # 2. alembic.ini mein sqlalchemy.url ko forcefully change karna (taake match ka masla hi na rahe)
+          sed -i 's/^sqlalchemy.url.*/sqlalchemy.url = postgresql:\/\/intern_admin:securepassword123@localhost:5432\/intern_tracker_db/' alembic.ini
+          
+          # 3. Agar database.py mein bhi "db" hardcode hai, toh usay bhi localhost kar dena
+          sed -i 's/@db:5432/@localhost:5432/g' app/database.py || true
+          sed -i 's/@db\//@localhost\//g' app/database.py || true
+          
+          # 4. Ab safely run karna
           alembic upgrade head
           pytest
