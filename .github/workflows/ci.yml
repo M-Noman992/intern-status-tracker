@@ -49,9 +49,10 @@ jobs:
       # 4. Asal Tests Run karna (Alembic se database update kar ke)
       - name: Run Pytest
         env:
-          # Yahan 'db' ki jagah 'localhost' aayega kyunke GitHub CI mein DB wahan hoti hai
           DATABASE_URL: postgresql://intern_admin:securepassword123@localhost:5432/intern_tracker_db
         run: |
           cd backend
+          # Alembic ko localhost par point karne ke liye sed command ka use
+          sed -i 's/@db:5432/@localhost:5432/g' alembic.ini
           alembic upgrade head
           pytest
