@@ -6,15 +6,19 @@ async function loadCandidates() {
         
         const tbody = document.getElementById('candidates-table-body');
         const selectDropdown = document.getElementById('status-cand-id');
-        const filterDropdown = document.getElementById('filter-cand-id'); // Filter dropdown ko fetch kiya
+        const filterDropdown = document.getElementById('filter-cand-id'); 
         
         tbody.innerHTML = '';
         selectDropdown.innerHTML = '<option value="" disabled selected>Select an Intern...</option>';
-        if(filterDropdown) filterDropdown.innerHTML = '<option value="">All Candidates</option>'; // Filter ka default option
+        if(filterDropdown) filterDropdown.innerHTML = '<option value="">All Candidates</option>'; 
 
         candidates.forEach(cand => {
             const statusBadge = cand.is_active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Inactive</span>';
             
+            // Date ko khoobsurat format mein dikhane ke liye (e.g. Aug 20, 2026)
+            const joinedDate = cand.created_at ? new Date(cand.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+
+            // FIXED: Added the missing <td> for Joined Date so columns align correctly
             tbody.innerHTML += `
                 <tr>
                     <td class="fw-bold text-secondary">#${cand.id}</td>
@@ -22,6 +26,7 @@ async function loadCandidates() {
                     <td>${cand.email}</td>
                     <td><span class="badge bg-primary bg-opacity-10 text-primary">${cand.training_track}</span></td>
                     <td>${statusBadge}</td>
+                    <td class="text-muted fw-semibold">${joinedDate}</td>
                     <td>
                         <button class="btn btn-sm btn-outline-primary rounded-circle me-1" onclick="openEditCandidateModal(${cand.id}, '${cand.full_name}', '${cand.email}', '${cand.training_track}', ${cand.is_active})" title="Edit"><i class="fa-solid fa-pen"></i></button>
                         <button class="btn btn-sm btn-outline-danger rounded-circle" onclick="deleteCandidate(${cand.id})" title="Delete"><i class="fa-solid fa-trash"></i></button>
@@ -29,11 +34,9 @@ async function loadCandidates() {
                 </tr>
             `;
             
-            // Status form mein sirf Active candidates aayenge
             if(cand.is_active) {
                 selectDropdown.innerHTML += `<option value="${cand.id}">${cand.full_name} (${cand.training_track})</option>`;
             }
-            // Filter dropdown mein sab candidates aayenge (taake purani history bhi dekh sakein)
             if(filterDropdown) {
                 filterDropdown.innerHTML += `<option value="${cand.id}">${cand.full_name} (${cand.training_track})</option>`;
             }

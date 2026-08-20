@@ -1,55 +1,63 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy.orm import Session
-from datetime import datetime
-from app.database import get_db
-# Import your models (Adjust paths if your models file name is different)
-from app.models import candidate as candidate_model
-from app.models import daily_status as status_model
+# app/routes/dashboard.py
 
-router = APIRouter(
-    prefix="/api/dashboard",
-    tags=["Dashboard"]
-)
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+from datetime import date
+from typing import List, Dict, Any
+
+from app.database import get_db
+from app.models.candidate import Candidate
+from app.models.daily_status import DailyStatus 
+
+router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
 
 @router.get("/summary")
-def get_dashboard_summary(date: str = Query(..., description="Date in YYYY-MM-DD format"), db: Session = Depends(get_db)):
-    try:
-        # Date string ko python Date object mein convert karna
-        target_date = datetime.strptime(date, "%Y-%m-%d").date()
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format. Use YYYY-MM-DD")
+def get_dashboard_summary(date: date, db: Session = Depends(get_db)):
+    # 1. Tamam Active candidates ko database se nikalna
+    active_candidates = db.query(Candidate).filter(Candidate.is_active == True).all()
+    total_active = len(active_candidates)
 
-    # DB se Data lana
-    active_candidates = db.query(candidate_model.Candidate).filter(candidate_model.Candidate.is_active == True).all()
-    statuses_today = db.query(status_model.DailyStatus).filter(status_model.DailyStatus.status_date == target_date).all()
+    # 2. Aaj ke din ke jama shuda statuses nikalna (FIXED: status_date)
+    todays_statuses = db.query(DailyStatus).filter(DailyStatus.status_date == date).all()
+    submitted_today = len(todays_statuses)
 
-    # Logic: Submitted aur Missing Candidates alag karna
-    submitted_candidate_ids = [s.candidate_id for s in statuses_today]
-    missing_candidates = [c for c in active_candidates if c.id not in submitted_candidate_ids]
+    # 3. Average Progress calculate karna (FIXED: completion_percentage)
+    average_progress = 0
+    if submitted_today > 0:
+        total_progress = sum(status.completion_percentage for status in todays_statuses) 
+        average_progress = round(total_progress / submitted_today)
 
-    # Average completion percentage nikalna
-    avg_completion = 0
-    if statuses_today:
-        avg_completion = sum(s.completion_percentage for s in statuses_today) / len(statuses_today)
+    # 4. Missing Candidates Dhoondna (Jinhon ne aaj report nahi di)
+    submitted_cand_ids = [status.candidate_id for status in todays_statuses]
+    missing_candidates = [
+        {
+            "id": cand.id,
+            "full_name": cand.full_name,
+            "training_track": cand.training_track
+        }
+        for cand in active_candidates if cand.id not in submitted_cand_ids
+    ]
 
-    # Submitted candidates ka data UI ke table ke liye tayyar karna
-    submitted_statuses_data = []
-    for status in statuses_today:
-        cand = next((c for c in active_candidates if c.id == status.candidate_id), None)
-        if cand:
-            submitted_statuses_data.append({
-                "candidate_name": cand.full_name,
-                "track": cand.training_track,
-                "work_completed": status.work_completed,
-                "completion_percentage": status.completion_percentage
-            })
+    # 5. Submitted Statuses ko Frontend ke design ke mutabiq format karna
+    submitted_formatted = []
+    all_cands_dict = {c.id: c for c in db.query(Candidate).all()}
+    
+    for status in todays_statuses:
+        cand = all_cands_dict.get(status.candidate_id)
+        submitted_formatted.append({
+            "candidate_id": status.candidate_id,
+            "candidate_name": cand.full_name if cand else "Unknown",
+            "track": cand.training_track if cand else "Unknown",
+            "work_completed": status.work_completed,
+            "completion_percentage": status.completion_percentage  # FIXED
+        })
 
-    # Return Response
+    # Frontend ko mukammal calculations bhej dein
     return {
-        "total_active": len(active_candidates),
-        "submitted_today": len(statuses_today),
+        "total_active": total_active,
+        "submitted_today": submitted_today,
         "missing_today": len(missing_candidates),
-        "average_progress": round(avg_completion, 1),
-        "missing_candidates": [{"id": c.id, "full_name": c.full_name, "training_track": c.training_track} for c in missing_candidates],
-        "submitted_statuses": submitted_statuses_data
+        "average_progress": average_progress,
+        "missing_candidates": missing_candidates,
+        "submitted_statuses": submitted_formatted
     }

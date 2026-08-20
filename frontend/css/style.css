@@ -8,11 +8,22 @@ body {
     overflow-x: hidden;
 }
 
-/* Animated Gradient Navbar */
+/* ========================================= */
+/* Animated Gradient Navbar & App Name Fix   */
+/* ========================================= */
 .animated-navbar {
     background: linear-gradient(-45deg, #4f46e5, #ec4899, #06b6d4, #3b82f6);
     background-size: 400% 400%;
     animation: gradientBG 12s ease infinite;
+}
+
+.animated-navbar .navbar-brand {
+    color: #ffffff !important; /* Application ka naam hamesha white rahega */
+    font-size: 1.5rem;
+    letter-spacing: 0.5px;
+}
+.animated-navbar .navbar-brand i {
+    color: #ffffff !important; /* Rocket icon bhi white rahega */
 }
 
 @keyframes gradientBG {
@@ -58,7 +69,7 @@ body {
 }
 .stat-card:hover {
     transform: translateY(-8px);
-    box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important;
 }
 
 /* Card Icons Floating Animation */
@@ -81,11 +92,11 @@ body {
     100% { transform: translateY(0px); }
 }
 
-/* Modern Gradient Colors for Stats */
-.bg-glass-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
-.bg-glass-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-.bg-glass-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); }
-.bg-glass-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+/* Modern Gradient Colors for Stats (Text color forced white) */
+.bg-glass-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white !important; }
+.bg-glass-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white !important; }
+.bg-glass-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: white !important; }
+.bg-glass-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white !important; }
 
 .drop-shadow {
     text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
@@ -143,15 +154,19 @@ body {
     color: white;
 }
 
-/* Table Row Hover Slide Effect */
+/* Table Row Hover Slide Effect (FIXED: removed transform scale) */
 .custom-table tbody tr {
     transition: all 0.2s ease;
 }
 .custom-table tbody tr:hover {
     background-color: #f1f5f9;
-    transform: scale(1.01) translateX(5px);
     box-shadow: -2px 2px 10px rgba(0,0,0,0.05);
     cursor: pointer;
+}
+.custom-table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: #6c757d;
 }
 
 /* Gradient Text */
@@ -166,4 +181,13 @@ body {
 .filter-box {
     background: #f8fafc;
     border: 1px dashed #cbd5e1;
+}
+
+/* Progress Bars (Sorted Table) */
+.progress {
+    background-color: #e2e8f0;
+    border-radius: 50px;
+}
+.progress-bar {
+    border-radius: 50px;
 }
