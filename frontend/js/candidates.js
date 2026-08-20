@@ -1,7 +1,20 @@
-// js/candidates.js
-async function loadCandidates() {
+let currentPage = 0;
+const pageSize = 10;
+let currentSearchQuery = "";
+
+async function loadCandidates(page = 0, searchQuery = "") {
+    currentPage = page;
+    currentSearchQuery = searchQuery;
+    
+    const skip = currentPage * pageSize;
+    let url = `${API_BASE_URL}/candidates/?skip=${skip}&limit=${pageSize}`;
+    
+    if (searchQuery) {
+        url += `&search=${encodeURIComponent(searchQuery)}`;
+    }
+
     try {
-        const response = await fetch(`${API_BASE_URL}/candidates/`);
+        const response = await fetch(url);
         const candidates = await response.json();
         
         const tbody = document.getElementById('candidates-table-body');
@@ -9,16 +22,19 @@ async function loadCandidates() {
         const filterDropdown = document.getElementById('filter-cand-id'); 
         
         tbody.innerHTML = '';
-        selectDropdown.innerHTML = '<option value="" disabled selected>Select an Intern...</option>';
-        if(filterDropdown) filterDropdown.innerHTML = '<option value="">All Candidates</option>'; 
+        if (currentPage === 0) { // Dropdown sirf pehlay page par update karein
+             selectDropdown.innerHTML = '<option value="" disabled selected>Select an Intern...</option>';
+             if(filterDropdown) filterDropdown.innerHTML = '<option value="">All Candidates</option>'; 
+        }
+
+        if (candidates.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No candidates found.</td></tr>';
+        }
 
         candidates.forEach(cand => {
             const statusBadge = cand.is_active ? '<span class="badge bg-success">Active</span>' : '<span class="badge bg-danger">Inactive</span>';
-            
-            // Date ko khoobsurat format mein dikhane ke liye (e.g. Aug 20, 2026)
             const joinedDate = cand.created_at ? new Date(cand.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
 
-            // FIXED: Added the missing <td> for Joined Date so columns align correctly
             tbody.innerHTML += `
                 <tr>
                     <td class="fw-bold text-secondary">#${cand.id}</td>
@@ -28,24 +44,38 @@ async function loadCandidates() {
                     <td>${statusBadge}</td>
                     <td class="text-muted fw-semibold">${joinedDate}</td>
                     <td>
-                        <button class="btn btn-sm btn-outline-primary rounded-circle me-1" onclick="openEditCandidateModal(${cand.id}, '${cand.full_name}', '${cand.email}', '${cand.training_track}', ${cand.is_active})" title="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button class="btn btn-sm btn-outline-danger rounded-circle" onclick="deleteCandidate(${cand.id})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button class="btn btn-sm btn-outline-primary rounded-circle me-1" onclick="openEditCandidateModal(${cand.id}, '${cand.full_name}', '${cand.email}', '${cand.training_track}', ${cand.is_active})"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-outline-danger rounded-circle" onclick="deleteCandidate(${cand.id})"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 </tr>
             `;
             
-            if(cand.is_active) {
+            if(cand.is_active && currentPage === 0) {
                 selectDropdown.innerHTML += `<option value="${cand.id}">${cand.full_name} (${cand.training_track})</option>`;
-            }
-            if(filterDropdown) {
-                filterDropdown.innerHTML += `<option value="${cand.id}">${cand.full_name} (${cand.training_track})</option>`;
+                if(filterDropdown) filterDropdown.innerHTML += `<option value="${cand.id}">${cand.full_name} (${cand.training_track})</option>`;
             }
         });
+
+        // Pagination buttons update
+        document.getElementById('page-indicator').innerText = `Page ${currentPage + 1}`;
+        document.getElementById('prev-btn').disabled = currentPage === 0;
+        document.getElementById('next-btn').disabled = candidates.length < pageSize;
+
     } catch (error) {
         console.error("Candidates Load Error:", error);
     }
 }
 
+function searchCandidates() {
+    const query = document.getElementById('search-input').value;
+    loadCandidates(0, query);
+}
+
+function changePage(direction) {
+    loadCandidates(currentPage + direction, currentSearchQuery);
+}
+
+// Existing forms and modals remain exactly as they were...
 document.getElementById('add-candidate-form').addEventListener('submit', async (e) => {
     e.preventDefault(); 
     const candidateData = {
@@ -63,7 +93,7 @@ document.getElementById('add-candidate-form').addEventListener('submit', async (
         if (response.ok) {
             alert("✅ Candidate successfully registered!");
             document.getElementById('add-candidate-form').reset();
-            loadCandidates(); 
+            loadCandidates(0, "");
             loadDashboard(today);
         } else {
             const errData = await response.json();
@@ -72,34 +102,26 @@ document.getElementById('add-candidate-form').addEventListener('submit', async (
     } catch (error) { console.error(error); }
 });
 
-// Delete Candidate Logic
 async function deleteCandidate(id) {
-    if (!confirm("⚠️ Warning: Are you sure you want to delete this candidate? All their daily statuses will also be deleted!")) return;
-    
+    if (!confirm("⚠️ Are you sure?")) return;
     try {
         const response = await fetch(`${API_BASE_URL}/candidates/${id}`, { method: 'DELETE' });
         if (response.ok) {
-            alert("✅ Candidate deleted successfully!");
-            loadCandidates();
+            loadCandidates(0, "");
             loadDashboard(today);
-        } else {
-            alert("❌ Failed to delete candidate.");
         }
     } catch (error) { console.error(error); }
 }
 
-// Open Edit Modal
 function openEditCandidateModal(id, name, email, track, isActive) {
     document.getElementById('edit-cand-id').value = id;
     document.getElementById('edit-cand-name').value = name;
     document.getElementById('edit-cand-email').value = email;
     document.getElementById('edit-cand-track').value = track;
     document.getElementById('edit-cand-status').value = isActive.toString();
-    
     new bootstrap.Modal(document.getElementById('editCandidateModal')).show();
 }
 
-// Save Edited Candidate
 document.getElementById('edit-candidate-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('edit-cand-id').value;
@@ -109,7 +131,6 @@ document.getElementById('edit-candidate-form').addEventListener('submit', async 
         training_track: document.getElementById('edit-cand-track').value,
         is_active: document.getElementById('edit-cand-status').value === "true"
     };
-
     try {
         const response = await fetch(`${API_BASE_URL}/candidates/${id}`, {
             method: 'PUT',
@@ -117,12 +138,15 @@ document.getElementById('edit-candidate-form').addEventListener('submit', async 
             body: JSON.stringify(candidateData)
         });
         if (response.ok) {
-            alert("✅ Candidate updated successfully!");
             bootstrap.Modal.getInstance(document.getElementById('editCandidateModal')).hide();
-            loadCandidates();
+            loadCandidates(0, "");
             loadDashboard(today);
         }
     } catch (error) { console.error(error); }
 });
 
-document.addEventListener("DOMContentLoaded", loadCandidates);
+document.addEventListener("DOMContentLoaded", () => loadCandidates(0, ""));
+// Export CSV Trigger Function
+function exportCSV() {
+    window.location.href = `${API_BASE_URL}/candidates/export/csv`;
+}

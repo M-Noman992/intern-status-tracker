@@ -151,3 +151,103 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById('status-date').value = today;
     loadStatuses();
 });
+// Export Filtered Statuses to CSV
+function exportStatusesCSV() {
+    const candId = document.getElementById('filter-cand-id').value;
+    const fromDate = document.getElementById('filter-from').value;
+    const toDate = document.getElementById('filter-to').value;
+
+    let url = `${API_BASE_URL}/statuses/export/csv?`;
+    let params = [];
+    
+    if (candId) params.push(`candidate_id=${candId}`);
+    if (fromDate) params.push(`from_date=${fromDate}`);
+    if (toDate) params.push(`to_date=${toDate}`);
+
+    if (params.length > 0) {
+        url += params.join('&');
+    }
+
+    window.location.href = url;
+}
+// 1. Page load par dates ko restrict karna
+document.addEventListener("DOMContentLoaded", () => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    
+    // Submit Status Date: Sirf aaj ki date fix kar dena aur lock karna
+    const statusDateInput = document.getElementById('status-date');
+    if (statusDateInput) {
+        statusDateInput.value = todayStr;
+        statusDateInput.min = todayStr;
+        statusDateInput.max = todayStr;
+    }
+
+    // Filter Dates (From & To): Future dates ko block karna (max = today)
+    const filterFrom = document.getElementById('filter-from');
+    const filterTo = document.getElementById('filter-to');
+    if (filterFrom) filterFrom.max = todayStr;
+    if (filterTo) filterTo.max = todayStr;
+
+    // Load initial statuses
+    loadStatuses();
+});
+
+// 2. Statuses Table Render Function (Jisme Blocker column add kiya hai)
+async function loadStatuses() {
+    const candId = document.getElementById('filter-cand-id').value;
+    const fromDate = document.getElementById('filter-from').value;
+    const toDate = document.getElementById('filter-to').value;
+
+    let url = `${API_BASE_URL}/statuses/`;
+    let params = [];
+    if (candId) params.push(`candidate_id=${candId}`);
+    if (fromDate) params.push(`from_date=${fromDate}`);
+    if (toDate) params.push(`to_date=${toDate}`);
+    if (params.length > 0) url += `?` + params.join('&');
+
+    try {
+        const response = await fetch(url);
+        const statuses = await response.json();
+        
+        const tbody = document.getElementById('statuses-table-body');
+        tbody.innerHTML = '';
+
+        if (statuses.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No status history found.</td></tr>';
+            return;
+        }
+
+        statuses.forEach(st => {
+            let pColor = st.completion_percentage >= 80 ? 'bg-success' : st.completion_percentage >= 50 ? 'bg-warning' : 'bg-danger';
+            
+            // Agar blocker diya hai toh wo dikhaye, warna "None" likhe
+            let blockerDisplay = (st.blockers && st.blockers.trim() !== "") 
+                ? `<span class="text-danger fw-semibold">${st.blockers}</span>` 
+                : `<span class="text-muted">None</span>`;
+
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-bold">${st.status_date}</td>
+                    <td><span class="badge bg-secondary">#${st.candidate_id}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <span class="me-2 small fw-bold">${st.completion_percentage}%</span>
+                            <div class="progress flex-grow-1" style="height: 5px; width: 60px;">
+                                <div class="progress-bar ${pColor}" style="width: ${st.completion_percentage}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="small">${st.work_completed}</td>
+                    <td class="small">${blockerDisplay}</td>
+                    <td class="small text-muted">${st.next_day_plan}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary rounded-circle me-1" onclick="openEditStatusModal(${st.id})" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-outline-danger rounded-circle" onclick="deleteStatus(${st.id})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        });
+    } catch (error) {
+        console.error("Error loading statuses:", error);
+    }
+}

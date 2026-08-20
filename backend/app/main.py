@@ -11,7 +11,27 @@ from app.routes import candidates, statuses, dashboard
 # Create tables
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="Intern Status Tracker API")
+app = FastAPI(
+    title="Intern Status Tracker API 🚀",
+    description="""
+    Welcome to the Intern Status Tracker API! 
+    
+    This API helps management track daily progress, manage candidate profiles, and generate insightful reports.
+    
+    **Features:**
+    * Manage Intern Profiles
+    * Submit and Track Daily Statuses
+    * Generate CSV Reports
+    * View Weekly Progress Analytics
+    """,
+    version="1.0.0",
+    contact={
+        "name": "Muhammad Noman",
+        "email": "chnoman860@gmail.com", # Aapna email daal dein
+    }
+)
+
+# Baqi saara code (CORS aur routers) waisa hi rahega...
 
 # CORS Setup
 app.add_middleware(

@@ -92,4 +92,59 @@ document.addEventListener("DOMContentLoaded", () => {
     // Local variable banaya hai, ab yeh kisi file se clash nahi karega
     const dashboardDate = new Date().toISOString().split('T')[0];
     loadDashboard(dashboardDate);
+    loadWeeklyChart();
 });
+let myChart = null;
+
+async function loadWeeklyChart() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/dashboard/weekly-progress`);
+        if (!response.ok) throw new Error("Failed to load chart data");
+        
+        const data = await response.json();
+        const labels = data.map(item => item.date);
+        const values = data.map(item => item.average_progress);
+
+        const ctx = document.getElementById('weeklyProgressChart').getContext('2d');
+        
+        // Agar pehle se chart bana hai toh usay destroy kar ke naya banayein
+        if (myChart) {
+            myChart.destroy();
+        }
+
+        myChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Average Progress (%)',
+                    data: values,
+                    borderColor: '#4e73df',
+                    backgroundColor: 'rgba(78, 115, 223, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3, // Curve line ke liye
+                    pointBackgroundColor: '#4e73df',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) { return value + '%'; }
+                        }
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error("Chart Load Error:", error);
+    }
+}

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Intern Status Tracker | Premium</title>
-    
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Bootstrap CSS -->
@@ -49,7 +49,7 @@
 
         <!-- Tab Contents -->
         <div class="tab-content" id="pills-tabContent">
-            
+
             <!-- 1. DASHBOARD TAB -->
             <div class="tab-pane fade show active" id="dashboard-tab" role="tabpanel">
                 <div class="row g-4 mb-4">
@@ -135,6 +135,20 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Progress Chart Card -->
+                <div class="row mt-4 animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
+                    <div class="col-12">
+                        <div class="card custom-card shadow-sm border-0">
+                            <div class="card-header bg-white pt-4 pb-0 border-bottom-0">
+                                <h5 class="fw-bold text-primary"><i class="fa-solid fa-chart-line me-2"></i>Weekly Average Progress Overview</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="weeklyProgressChart" height="80"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- 2. MANAGE CANDIDATES TAB -->
@@ -154,7 +168,6 @@
                                         <label>Email Address</label>
                                     </div>
                                     <div class="mb-4 form-floating">
-                                        <!-- UPDATED: Datalist for Combo Box behavior -->
                                         <input type="text" class="form-control" id="cand-track" list="track-options" placeholder="Select or Type Track..." required>
                                         <datalist id="track-options">
                                             <option value="Frontend Development">
@@ -176,23 +189,33 @@
                         <div class="card custom-card shadow-sm h-100 border-0">
                             <div class="card-body p-4">
                                 <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-users-rectangle me-2 text-primary"></i>Enrolled Candidates</h5>
+
+                                <!-- Search bar aur Export CSV Button sath-sath -->
+                                <div class="d-flex justify-content-between mb-3">
+                                    <div class="input-group me-2">
+                                        <input type="text" id="search-input" class="form-control" placeholder="Search by name or email...">
+                                        <button class="btn btn-outline-primary" onclick="searchCandidates()"><i class="fa-solid fa-search"></i></button>
+                                    </div>
+                                    <button class="btn btn-success text-nowrap" onclick="exportCSV()">
+                                        <i class="fa-solid fa-file-excel me-1"></i> Export CSV
+                                    </button>
+                                </div>
+
                                 <div class="table-responsive">
                                     <table class="table table-hover align-middle custom-table">
                                         <thead class="table-light text-secondary">
                                             <tr>
-                                                <th>ID</th>
-                                                <th>Name</th>
-                                                <th>Email</th>
-                                                <th>Track</th>
-                                                <th>Status</th>
-                                                <th>Joined Date</th>
-                                                <th>Action</th>
+                                                <th>ID</th><th>Name</th><th>Email</th><th>Track</th><th>Status</th><th>Joined Date</th><th>Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody id="candidates-table-body">
-                                            <!-- JS will inject rows here -->
-                                        </tbody>
+                                        <tbody id="candidates-table-body"></tbody>
                                     </table>
+                                </div>
+                                <!-- Pagination Controls Added Here -->
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <button class="btn btn-sm btn-secondary" id="prev-btn" onclick="changePage(-1)" disabled>Previous</button>
+                                    <span id="page-indicator" class="fw-bold">Page 1</span>
+                                    <button class="btn btn-sm btn-secondary" id="next-btn" onclick="changePage(1)">Next</button>
                                 </div>
                             </div>
                         </div>
@@ -231,7 +254,7 @@
                                         </div>
                                         <div class="col-6">
                                             <label class="form-label fw-semibold small text-muted">Blockers</label>
-                                            <input type="text" class="form-control" id="status-blockers" placeholder="Optional">
+                                            <input type="text" class="form-control" id="status-blockers">
                                         </div>
                                     </div>
                                     <div class="mb-4">
@@ -243,12 +266,12 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-lg-8 mb-4">
                         <div class="card custom-card shadow-sm h-100 border-0 animate__animated animate__fadeInRight">
                             <div class="card-body p-4">
                                 <h5 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Status History & Filters</h5>
-                                
+
                                 <div class="row g-3 mb-4 filter-box p-3 rounded-3">
                                     <div class="col-md-3">
                                         <label class="form-label fw-bold small text-primary">Candidate</label>
@@ -264,9 +287,14 @@
                                         <label class="form-label fw-bold small text-primary">To Date</label>
                                         <input type="date" class="form-control border-primary" id="filter-to">
                                     </div>
-                                    <div class="col-md-3 d-flex align-items-end">
-                                        <button class="btn btn-outline-primary w-100 py-2 fw-bold filter-btn" onclick="loadStatuses()">
-                                            <i class="fa-solid fa-filter me-1"></i> Apply
+                                    
+                                    <!-- Yahan Apply aur Export dono buttons aik sath lagaye hain -->
+                                    <div class="col-md-3 d-flex align-items-end gap-2">
+                                        <button class="btn btn-outline-primary w-50 py-2 fw-bold filter-btn" onclick="loadStatuses()">
+                                            <i class="fa-solid fa-filter"></i> Apply
+                                        </button>
+                                        <button class="btn btn-success w-50 py-2 fw-bold" onclick="exportStatusesCSV()">
+                                            <i class="fa-solid fa-file-excel"></i> Export CSV
                                         </button>
                                     </div>
                                 </div>
@@ -279,6 +307,7 @@
                                                 <th>Cand ID</th>
                                                 <th>Progress</th>
                                                 <th>Work Done</th>
+                                                <th>Blocker</th> <!-- Naya column -->
                                                 <th>Plan</th>
                                                 <th>Action</th>
                                             </tr>
@@ -320,7 +349,6 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Training Track</label>
-                            <!-- UPDATED: Datalist for Edit Modal too -->
                             <input type="text" class="form-control" id="edit-cand-track" list="edit-track-options" required>
                             <datalist id="edit-track-options">
                                 <option value="Frontend Development">
@@ -389,12 +417,14 @@
             </div>
         </div>
     </div>
-    
+
     <!-- Bootstrap & Custom JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/api.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/candidates.js"></script>
     <script src="js/statuses.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>
 </html>
