@@ -24,6 +24,10 @@
             <a class="navbar-brand fw-bold" href="#">
                 <i class="fa-solid fa-rocket fa-bounce me-2"></i> Intern Status Tracker
             </a>
+            <!-- Premium Translucent Logout Button -->
+            <button onclick="logoutAdmin()" class="btn btn-logout btn-sm px-3 fw-bold">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+            </button>
         </div>
     </nav>
 
@@ -101,7 +105,7 @@
 
                 <div class="row animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
                     <div class="col-md-6 mb-4">
-                        <div class="card custom-card shadow-sm border-0 border-top border-danger border-4 h-100">
+                        <div class="card custom-card-data shadow-sm border-0 border-top border-danger border-4 h-100">
                             <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
                                 <h5 class="text-danger fw-bold"><i class="fa-solid fa-bell fa-shake me-2"></i>Missing Reports</h5>
                             </div>
@@ -118,7 +122,7 @@
                         </div>
                     </div>
                     <div class="col-md-6 mb-4">
-                        <div class="card custom-card shadow-sm border-0 border-top border-success border-4 h-100">
+                        <div class="card custom-card-data shadow-sm border-0 border-top border-success border-4 h-100">
                             <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
                                 <h5 class="text-success fw-bold"><i class="fa-solid fa-list-check me-2"></i>Latest Statuses (Sorted by %)</h5>
                             </div>
@@ -139,7 +143,7 @@
                 <!-- Progress Chart Card -->
                 <div class="row mt-4 animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
                     <div class="col-12">
-                        <div class="card custom-card shadow-sm border-0">
+                        <div class="card custom-card-data shadow-sm border-0">
                             <div class="card-header bg-white pt-4 pb-0 border-bottom-0">
                                 <h5 class="fw-bold text-primary"><i class="fa-solid fa-chart-line me-2"></i>Weekly Average Progress Overview</h5>
                             </div>
@@ -155,7 +159,7 @@
             <div class="tab-pane fade" id="candidates-tab" role="tabpanel">
                 <div class="row">
                     <div class="col-lg-4 mb-4 animate__animated animate__fadeInLeft">
-                        <div class="card custom-card shadow-sm h-100 border-0">
+                        <div class="card custom-card-form shadow-sm h-100 border-0">
                             <div class="card-body p-4">
                                 <h5 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-user-plus me-2"></i>Register Candidate</h5>
                                 <form id="add-candidate-form">
@@ -167,7 +171,7 @@
                                         <input type="email" class="form-control" id="cand-email" placeholder="Email" required>
                                         <label>Email Address</label>
                                     </div>
-                                    <div class="mb-4 form-floating">
+                                    <div class="mb-3 form-floating">
                                         <input type="text" class="form-control" id="cand-track" list="track-options" placeholder="Select or Type Track..." required>
                                         <datalist id="track-options">
                                             <option value="Frontend Development">
@@ -180,13 +184,20 @@
                                         </datalist>
                                         <label>Training Track</label>
                                     </div>
+                                    <div class="mb-4 form-floating">
+                                        <select class="form-select" id="cand-status" required>
+                                            <option value="true" selected>Active</option>
+                                            <option value="false">Inactive</option>
+                                        </select>
+                                        <label>Account Status</label>
+                                    </div>
                                     <button type="submit" class="btn btn-gradient w-100 py-3 fw-bold glow-on-hover">Register Intern</button>
                                 </form>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-8 mb-4 animate__animated animate__fadeInRight">
-                        <div class="card custom-card shadow-sm h-100 border-0">
+                        <div class="card custom-card-data shadow-sm h-100 border-0">
                             <div class="card-body p-4">
                                 <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-users-rectangle me-2 text-primary"></i>Enrolled Candidates</h5>
 
@@ -211,7 +222,7 @@
                                         <tbody id="candidates-table-body"></tbody>
                                     </table>
                                 </div>
-                                <!-- Pagination Controls Added Here -->
+                                <!-- Pagination Controls -->
                                 <div class="d-flex justify-content-between align-items-center mt-3">
                                     <button class="btn btn-sm btn-secondary" id="prev-btn" onclick="changePage(-1)" disabled>Previous</button>
                                     <span id="page-indicator" class="fw-bold">Page 1</span>
@@ -227,7 +238,7 @@
             <div class="tab-pane fade" id="status-tab" role="tabpanel">
                 <div class="row">
                     <div class="col-lg-4 mb-4">
-                        <div class="card custom-card shadow-sm h-100 border-0 animate__animated animate__zoomIn">
+                        <div class="card custom-card-form shadow-sm h-100 border-0 animate__animated animate__zoomIn">
                             <div class="card-body p-4">
                                 <h5 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-paper-plane me-2"></i>Submit Daily Status</h5>
                                 <form id="add-status-form">
@@ -254,7 +265,7 @@
                                         </div>
                                         <div class="col-6">
                                             <label class="form-label fw-semibold small text-muted">Blockers</label>
-                                            <input type="text" class="form-control" id="status-blockers">
+                                            <input type="text" class="form-control" id="status-blockers" placeholder="None">
                                         </div>
                                     </div>
                                     <div class="mb-4">
@@ -268,7 +279,7 @@
                     </div>
 
                     <div class="col-lg-8 mb-4">
-                        <div class="card custom-card shadow-sm h-100 border-0 animate__animated animate__fadeInRight">
+                        <div class="card custom-card-data shadow-sm h-100 border-0 animate__animated animate__fadeInRight">
                             <div class="card-body p-4">
                                 <h5 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Status History & Filters</h5>
 
@@ -288,7 +299,7 @@
                                         <input type="date" class="form-control border-primary" id="filter-to">
                                     </div>
                                     
-                                    <!-- Yahan Apply aur Export dono buttons aik sath lagaye hain -->
+                                    <!-- Apply aur Export buttons -->
                                     <div class="col-md-3 d-flex align-items-end gap-2">
                                         <button class="btn btn-outline-primary w-50 py-2 fw-bold filter-btn" onclick="loadStatuses()">
                                             <i class="fa-solid fa-filter"></i> Apply
@@ -303,13 +314,7 @@
                                     <table class="table table-hover align-middle custom-table">
                                         <thead class="table-light">
                                             <tr>
-                                                <th>Date</th>
-                                                <th>Cand ID</th>
-                                                <th>Progress</th>
-                                                <th>Work Done</th>
-                                                <th>Blocker</th> <!-- Naya column -->
-                                                <th>Plan</th>
-                                                <th>Action</th>
+                                                <th>Date</th><th>Cand ID</th><th>Progress</th><th>Work Done</th><th>Blocker</th><th>Plan</th><th>Action</th>
                                             </tr>
                                         </thead>
                                         <tbody id="statuses-table-body">
@@ -331,7 +336,7 @@
     <!-- ============================== -->
     <div class="modal fade" id="editCandidateModal" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content custom-card">
+            <div class="modal-content custom-card-form">
                 <div class="modal-header border-0">
                     <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-user-pen me-2"></i>Edit Candidate</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -379,7 +384,7 @@
     <!-- ============================== -->
     <div class="modal fade" id="editStatusModal" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content custom-card">
+            <div class="modal-content custom-card-form">
                 <div class="modal-header border-0">
                     <h5 class="modal-title fw-bold text-success"><i class="fa-solid fa-pen-to-square me-2"></i>Edit Status</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -417,6 +422,20 @@
             </div>
         </div>
     </div>
+
+    <!-- JavaScript - Auth Logic -->
+    <script>
+        // Redirect to login if token is missing
+        if (!localStorage.getItem('admin_token')) {
+            window.location.href = 'login.html';
+        }
+
+        // Logout function
+        function logoutAdmin() {
+            localStorage.removeItem('admin_token');
+            window.location.href = 'login.html';
+        }
+    </script>
 
     <!-- Bootstrap & Custom JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

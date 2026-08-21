@@ -1,14 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base
-
-# Import models
+from app.routes import candidates, statuses, dashboard, auth
 from app.models import candidate, daily_status 
 
-# Import routes (Naya code)
-from app.routes import candidates, statuses, dashboard
-
-# Create tables
+# Create database tables
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
@@ -27,13 +23,11 @@ app = FastAPI(
     version="1.0.0",
     contact={
         "name": "Muhammad Noman",
-        "email": "chnoman860@gmail.com", # Aapna email daal dein
+        "email": "chnoman860@gmail.com", # Developer contact email
     }
 )
 
-# Baqi saara code (CORS aur routers) waisa hi rahega...
-
-# CORS Setup
+# CORS Setup for cross-origin requests
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"], 
@@ -42,10 +36,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Routes ko app mein register karna (Naya code)
+# Register API routers
 app.include_router(candidates.router)
 app.include_router(statuses.router)
 app.include_router(dashboard.router)
+app.include_router(auth.router)
 
 @app.get("/")
 def read_root():

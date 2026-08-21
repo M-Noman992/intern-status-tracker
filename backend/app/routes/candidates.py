@@ -60,7 +60,7 @@ def read_candidates(
     return candidates
 
 # 6. Export Candidates to CSV (GET)
-# NOTE: Isay ID wale route se upar rakhna zaroori hai taake FastAPI isay ID na samajh le
+# NOTE: This must be placed above the ID route so FastAPI doesn't interpret "export" as a path parameter
 @router.get(
     "/export/csv",
     summary="Export Candidates to CSV",
@@ -72,10 +72,10 @@ def export_candidates_csv(db: Session = Depends(get_db)):
     output = io.StringIO()
     writer = csv.writer(output)
     
-    # CSV File ki Headers (Columns)
+    # CSV File Headers (Columns)
     writer.writerow(["ID", "Full Name", "Email", "Training Track", "Is Active", "Joined Date"])
     
-    # Database ka data rows mein dalna
+    # Populate rows with database data
     for cand in candidates:
         writer.writerow([cand.id, cand.full_name, cand.email, cand.training_track, cand.is_active, cand.created_at])
     

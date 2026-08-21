@@ -19,12 +19,12 @@ async function loadCandidates(page = 0, searchQuery = "") {
         
         const tbody = document.getElementById('candidates-table-body');
         const selectDropdown = document.getElementById('status-cand-id');
-        const filterDropdown = document.getElementById('filter-cand-id'); 
+        const filterDropdown = document.getElementById('filter-cand-id');
         
         tbody.innerHTML = '';
-        if (currentPage === 0) { // Dropdown sirf pehlay page par update karein
+        if (currentPage === 0) { // Update dropdown only on the first page
              selectDropdown.innerHTML = '<option value="" disabled selected>Select an Intern...</option>';
-             if(filterDropdown) filterDropdown.innerHTML = '<option value="">All Candidates</option>'; 
+             if(filterDropdown) filterDropdown.innerHTML = '<option value="">All Candidates</option>';
         }
 
         if (candidates.length === 0) {
@@ -56,7 +56,7 @@ async function loadCandidates(page = 0, searchQuery = "") {
             }
         });
 
-        // Pagination buttons update
+        // Update pagination controls
         document.getElementById('page-indicator').innerText = `Page ${currentPage + 1}`;
         document.getElementById('prev-btn').disabled = currentPage === 0;
         document.getElementById('next-btn').disabled = candidates.length < pageSize;
@@ -75,14 +75,14 @@ function changePage(direction) {
     loadCandidates(currentPage + direction, currentSearchQuery);
 }
 
-// Existing forms and modals remain exactly as they were...
 document.getElementById('add-candidate-form').addEventListener('submit', async (e) => {
-    e.preventDefault(); 
+    e.preventDefault();
     const candidateData = {
         full_name: document.getElementById('cand-name').value,
         email: document.getElementById('cand-email').value,
         training_track: document.getElementById('cand-track').value,
-        is_active: true
+        // Nayi line: Ab form se select kiya hua status uthayega
+        is_active: document.getElementById('cand-status').value === "true"
     };
     try {
         const response = await fetch(`${API_BASE_URL}/candidates/`, {
@@ -97,7 +97,7 @@ document.getElementById('add-candidate-form').addEventListener('submit', async (
             loadDashboard(today);
         } else {
             const errData = await response.json();
-            alert(`❌ Error: ${errData.detail}`); 
+            alert(`❌ Error: ${errData.detail}`);
         }
     } catch (error) { console.error(error); }
 });
@@ -146,6 +146,7 @@ document.getElementById('edit-candidate-form').addEventListener('submit', async 
 });
 
 document.addEventListener("DOMContentLoaded", () => loadCandidates(0, ""));
+
 // Export CSV Trigger Function
 function exportCSV() {
     window.location.href = `${API_BASE_URL}/candidates/export/csv`;

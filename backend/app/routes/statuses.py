@@ -2,11 +2,10 @@ import io
 import csv
 from fastapi.responses import StreamingResponse
 from datetime import date
-from typing import Optional
+from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from typing import List, Optional
 
 from app.database import get_db
 from app.models.daily_status import DailyStatus
@@ -37,7 +36,7 @@ def create_status(status_in: DailyStatusCreate, db: Session = Depends(get_db)):
         db.refresh(new_status)
         return new_status
     except IntegrityError:
-        # Yeh error tab aayega jab ek hi date par doosra status submit hoga (UniqueConstraint)
+        # This error occurs when a second status is submitted for the same date (UniqueConstraint)
         db.rollback()
         raise HTTPException(
             status_code=400, 
@@ -73,7 +72,7 @@ def read_statuses(
     return query.order_by(DailyStatus.status_date.desc()).all()
 
 # 6. Export Daily Statuses to CSV with Filters & Candidate Name
-# NOTE: Is route ko ID wale route se upar rakhna zaroori hai!
+# NOTE: This route must be placed above the ID route to prevent FastAPI from treating "export" as a path parameter!
 @router.get(
     "/export/csv",
     summary="Export Daily Statuses to CSV",
@@ -85,7 +84,7 @@ def export_statuses_csv(
     to_date: Optional[date] = None,
     db: Session = Depends(get_db)
 ):
-    # Candidate model ke sath join karna taake naam mil sakay
+    # Join with the Candidate model to fetch the candidate's name
     query = db.query(DailyStatus).join(Candidate)
     
     if candidate_id:
@@ -100,17 +99,17 @@ def export_statuses_csv(
     output = io.StringIO()
     writer = csv.writer(output)
     
-    # CSV Headers (Candidate ID ki jagah ab Candidate Name aayega)
+    # CSV Headers (Replaced Candidate ID with Candidate Name for better readability)
     writer.writerow(["Status ID", "Candidate Name", "Date", "Completion %", "Work Completed", "Topics Learned", "Blockers", "Next Day Plan"])
     
     for s in statuses:
-        # Relational data se intern ka naam nikalna
+        # Extract the intern's name from relational data
         cand_name = s.candidate.full_name if s.candidate else "Unknown"
         
         writer.writerow([
             s.id,
             cand_name,
-            str(s.status_date), # Date ko string format mein dena
+            str(s.status_date), # Convert date to string format for the CSV
             f"{s.completion_percentage}%",
             s.work_completed,
             s.topics_learned,

@@ -1,38 +1,47 @@
 /* frontend/css/style.css */
 
-/* Global Styling */
 body {
-    background-color: #f0f4f8; /* Soft subtle background */
+    background-color: #f7f6f2; /* Warm off-white */
     font-family: 'Poppins', sans-serif;
-    color: #1e293b;
+    color: #2d3748;
     overflow-x: hidden;
+    font-size: 1.05rem; 
 }
 
 /* ========================================= */
-/* Animated Gradient Navbar & App Name Fix   */
+/* Theme Colors: Deep Teal Navbar            */
 /* ========================================= */
 .animated-navbar {
-    background: linear-gradient(-45deg, #4f46e5, #ec4899, #06b6d4, #3b82f6);
-    background-size: 400% 400%;
-    animation: gradientBG 12s ease infinite;
+    background: linear-gradient(135deg, #135051 0%, #1c7373 100%) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border: none;
 }
 
 .animated-navbar .navbar-brand {
-    color: #ffffff !important; /* Application ka naam hamesha white rahega */
-    font-size: 1.5rem;
+    color: #ffffff !important; 
+    font-size: 1.6rem; 
     letter-spacing: 0.5px;
 }
-.animated-navbar .navbar-brand i {
-    color: #ffffff !important; /* Rocket icon bhi white rahega */
+.animated-navbar .navbar-brand i { color: #e2f0f0 !important; }
+
+/* ========================================= */
+/* PREMIUM LOGOUT BUTTON                     */
+/* ========================================= */
+.btn-logout {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    transition: all 0.3s ease;
+    backdrop-filter: blur(4px);
+    border-radius: 8px;
+}
+.btn-logout:hover {
+    background-color: #ffffff;
+    color: #135051 !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
-@keyframes gradientBG {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-/* Custom Navigation Pills (Tabs) */
+/* Tabs */
 .custom-nav-pills {
     background: white;
     padding: 8px;
@@ -45,36 +54,93 @@ body {
     font-weight: 600;
     border-radius: 40px;
     padding: 10px 25px;
+    font-size: 1.05rem;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .custom-nav-pills .nav-link:hover {
-    color: #4f46e5;
-    background-color: #f1f5f9;
+    color: #196364;
+    background-color: #eaf1f1;
 }
 .custom-nav-pills .nav-link.active {
-    background-color: #4f46e5;
+    background-color: #196364;
     color: white;
-    box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4);
+    box-shadow: 0 4px 15px rgba(25, 99, 100, 0.4);
     transform: translateY(-2px);
 }
 
-/* Stat Cards with Glassmorphism Colors */
+/* SECTION DIFFERENTIATION */
+.custom-card-form {
+    border-radius: 16px;
+    background-color: #fcfcfc; 
+    border: 1px solid #e2e8f0;
+    transition: box-shadow 0.3s ease;
+}
+.custom-card-data {
+    border-radius: 16px;
+    background-color: #ffffff; 
+    border: 1px solid #e2e8f0;
+    transition: box-shadow 0.3s ease;
+}
+.custom-card-form:hover, .custom-card-data:hover {
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
+}
+
+/* ========================================= */
+/* THEME COLOR SYNC (Fixes Export, CSV, Badges, Progress Bars) */
+/* ========================================= */
+.text-primary { color: #196364 !important; }
+.border-primary { border-color: #196364 !important; }
+.btn-primary, .btn-outline-primary:hover { background-color: #196364 !important; border-color: #196364 !important; color: white !important;}
+.btn-outline-primary { color: #196364 !important; border-color: #196364 !important; }
+
+/* Missing Reports Section */
+.text-danger { color: #e11d48 !important; } 
+.border-danger { border-color: #e11d48 !important; }
+
+/* Sync Bootstrap Success to Theme Teal (Export CSV, Active Badges, Progress > 80%) */
+.text-success { color: #196364 !important; } 
+.border-success { border-color: #196364 !important; } 
+.bg-success { background-color: #196364 !important; color: white !important; }
+.btn-success { background-color: #196364 !important; border-color: #196364 !important; color: white !important; }
+.btn-success:hover { background-color: #135051 !important; border-color: #135051 !important; }
+
+/* Sync Bootstrap Warning to Theme Orange (Progress 50-80%) */
+.bg-warning { background-color: #d56a2c !important; color: white !important; }
+
+/* Sync Bootstrap Danger to Theme Crimson (Inactive Badges, Progress < 50%) */
+.bg-danger { background-color: #e11d48 !important; color: white !important; }
+
+/* ========================================= */
+/* Stat Cards - Matching the exact Image     */
+/* ========================================= */
 .stat-card {
     border: none;
-    border-radius: 20px;
+    border-radius: 16px;
     transition: all 0.3s ease;
     overflow: hidden;
     position: relative;
-    z-index: 1;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
 }
 .stat-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important;
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.12) !important;
 }
 
-/* Card Icons Floating Animation */
+/* Active Interns -> Purple */
+.bg-glass-blue { background: linear-gradient(135deg, #7c225a, #9c2f75); color: white !important; }
+/* Submitted Today -> Orange */
+.bg-glass-emerald { background: linear-gradient(135deg, #d56a2c, #eb8344); color: white !important; }
+/* Missing Today -> Light Blue */
+.bg-glass-rose { background: linear-gradient(135deg, #44a6e2, #65beee); color: white !important; }
+/* Avg Completion -> Lime Green */
+.bg-glass-amber { background: linear-gradient(135deg, #8bc53f, #a2d659); color: white !important; }
+
+.stat-card h6 { color: rgba(255,255,255,0.9) !important; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase; }
+.stat-card h2 { color: #ffffff !important; font-size: 2.2rem; font-weight: 700; }
+
 .icon-circle {
-    background: rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.25);
+    color: white;
     width: 60px;
     height: 60px;
     border-radius: 50%;
@@ -83,111 +149,37 @@ body {
     align-items: center;
     font-size: 1.8rem;
     backdrop-filter: blur(5px);
-    animation: float 4s ease-in-out infinite;
 }
 
-@keyframes float {
-    0% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-    100% { transform: translateY(0px); }
-}
-
-/* Modern Gradient Colors for Stats (Text color forced white) */
-.bg-glass-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white !important; }
-.bg-glass-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white !important; }
-.bg-glass-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%); color: white !important; }
-.bg-glass-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white !important; }
-
-.drop-shadow {
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-}
-
-/* Continuous Pulse for Alerts */
-.pulse-icon {
-    animation: pulse 2s infinite;
-}
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.2); color: #ffe4e6; }
-    100% { transform: scale(1); }
-}
-
-/* General Custom Cards */
-.custom-card {
-    border-radius: 16px;
-    transition: box-shadow 0.3s ease;
-}
-.custom-card:hover {
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08) !important;
-}
-
-/* Form Styling */
+/* Form Elements */
 .form-control, .form-select {
     border-radius: 10px;
     border: 1px solid #cbd5e1;
-    background-color: #f8fafc;
+    background-color: #ffffff;
+    font-size: 1.05rem;
+    padding: 12px;
     transition: all 0.3s;
 }
 .form-control:focus, .form-select:focus {
-    border-color: #4f46e5;
-    box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    border-color: #196364;
+    box-shadow: 0 0 0 4px rgba(25, 99, 100, 0.1);
     background-color: white;
 }
 
-/* Gradient Buttons & Glow */
-.btn-gradient {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    color: white;
-    border: none;
-}
-.btn-success-gradient {
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: white;
-    border: none;
-}
-.glow-on-hover {
-    transition: all 0.3s ease;
-}
-.glow-on-hover:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    color: white;
-}
+/* Buttons */
+.btn { font-size: 1.05rem; }
+.btn-gradient { background: linear-gradient(135deg, #135051, #1c7373); color: white; border: none; }
+.btn-success-gradient { background: linear-gradient(135deg, #135051, #1c7373); color: white; border: none; }
+.glow-on-hover { transition: all 0.3s ease; }
+.glow-on-hover:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); color: white; }
 
-/* Table Row Hover Slide Effect (FIXED: removed transform scale) */
-.custom-table tbody tr {
-    transition: all 0.2s ease;
-}
-.custom-table tbody tr:hover {
-    background-color: #f1f5f9;
-    box-shadow: -2px 2px 10px rgba(0,0,0,0.05);
-    cursor: pointer;
-}
-.custom-table th {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    color: #6c757d;
-}
+/* Tables */
+.custom-table tbody tr { transition: all 0.2s ease; cursor: pointer; }
+.custom-table tbody tr:hover { background-color: #f7f6f2; box-shadow: -2px 2px 10px rgba(0,0,0,0.05); }
+.custom-table th { font-size: 0.95rem; text-transform: uppercase; color: #6c757d; border-bottom: 1px solid #e2e8f0; }
 
-/* Gradient Text */
-.text-gradient {
-    background: linear-gradient(135deg, #4f46e5, #ec4899);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Filter Box Area */
-.filter-box {
-    background: #f8fafc;
-    border: 1px dashed #cbd5e1;
-}
-
-/* Progress Bars (Sorted Table) */
-.progress {
-    background-color: #e2e8f0;
-    border-radius: 50px;
-}
-.progress-bar {
-    border-radius: 50px;
-}
+/* Text & Progress */
+.text-gradient { background: linear-gradient(135deg, #135051, #1c7373); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.filter-box { background: #fdfdfc; border: 1px solid #e2e8f0; border-radius: 12px; }
+.progress { background-color: #e2e8f0; border-radius: 50px; }
+.progress-bar { border-radius: 50px; }

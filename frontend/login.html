@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Intern Status Tracker</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <style>
+        /* Yahan se purana background hata diya taake style.css wala theme color apply ho */
+        .auth-container { display: flex; justify-content: center; margin-top: 40px; }
+        .auth-card { width: 100%; max-width: 420px; border-radius: 16px; border: none; }
+        /* Link color updated to Teal Theme */
+        .switch-link a { color: #196364; cursor: pointer; text-decoration: none; font-weight: 600; }
+        .switch-link a:hover { text-decoration: underline; color: #135051; }
+        .alert-msg { display: none; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+    <!-- Animated Gradient Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-4 animated-navbar">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fa-solid fa-rocket me-2"></i> Intern Status Tracker
+            </a>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4 mb-5">
+        
+        <!-- Navigation Tabs (Pills) -->
+        <ul class="nav nav-pills mb-4 custom-nav-pills" id="pills-tab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" type="button" onclick="requireLogin()">
+                    <i class="fa-solid fa-chart-line me-2"></i>Dashboard
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" type="button" onclick="requireLogin()">
+                    <i class="fa-solid fa-user-astronaut me-2"></i>Candidates
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" type="button" onclick="requireLogin()">
+                    <i class="fa-solid fa-list-check me-2"></i>Daily Statuses
+                </button>
+            </li>
+        </ul>
+
+        <!-- Login & Signup Forms -->
+        <div class="auth-container">
+            
+            <!-- LOGIN BOX -->
+            <div class="card shadow custom-card-data auth-card" id="login-box">
+                <div class="card-body p-5">
+                    <h4 class="fw-bold mb-4 text-center text-primary"><i class="fa-solid fa-lock me-2"></i>Secure Login</h4>
+                    
+                    <form id="login-form">
+                        <div class="mb-3 form-floating">
+                            <input type="text" class="form-control" id="login-user" placeholder="Username" required>
+                            <label>Username</label>
+                        </div>
+                        <div class="mb-4 form-floating">
+                            <input type="password" class="form-control" id="login-pass" placeholder="Password" required>
+                            <label>Password</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">Login to Dashboard</button>
+                        
+                        <div id="login-alert" class="alert alert-danger mt-3 py-2 text-center alert-msg"></div>
+                        
+                        <div class="text-center mt-4 text-muted switch-link">
+                            Don't have an account? <a onclick="toggleForm('signup')">Sign Up here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- SIGNUP BOX -->
+            <div class="card shadow custom-card-data auth-card" id="signup-box" style="display: none;">
+                <div class="card-body p-5">
+                    <!-- Changed from success to primary for Theme consistency -->
+                    <h4 class="fw-bold mb-4 text-center text-primary"><i class="fa-solid fa-user-plus me-2"></i>Create Account</h4>
+                    
+                    <form id="signup-form">
+                        <div class="mb-3 form-floating">
+                            <input type="text" class="form-control" id="signup-user" placeholder="Username" required>
+                            <label>Choose Username</label>
+                        </div>
+                        <div class="mb-4 form-floating">
+                            <input type="password" class="form-control" id="signup-pass" placeholder="Password" required>
+                            <label>Create Password</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-3 fw-bold shadow-sm">Sign Up Now</button>
+                        
+                        <div id="signup-alert" class="alert mt-3 py-2 text-center alert-msg"></div>
+                        
+                        <div class="text-center mt-4 text-muted switch-link">
+                            Already have an account? <a onclick="toggleForm('login')">Login here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Logic Script -->
+    <script>
+        // Tab click alert
+        function requireLogin() {
+            const alertBox = document.getElementById('login-alert');
+            alertBox.innerText = "⚠️ Please login to access the dashboard.";
+            alertBox.style.display = 'block';
+            setTimeout(() => alertBox.style.display = 'none', 3000);
+        }
+
+        // Toggle between Login and Signup
+        function toggleForm(type) {
+            document.getElementById('login-alert').style.display = 'none';
+            document.getElementById('signup-alert').style.display = 'none';
+            if (type === 'signup') {
+                document.getElementById('login-box').style.display = 'none';
+                document.getElementById('signup-box').style.display = 'block';
+            } else {
+                document.getElementById('signup-box').style.display = 'none';
+                document.getElementById('login-box').style.display = 'block';
+            }
+        }
+
+        // Handle Login with Approval Check
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new URLSearchParams();
+            formData.append('username', document.getElementById('login-user').value);
+            formData.append('password', document.getElementById('login-pass').value);
+
+            try {
+                const response = await fetch('http://localhost:8000/api/auth/login', {
+                    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: formData
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('admin_token', data.access_token);
+                    window.location.href = 'index.html'; 
+                } else {
+                    const data = await response.json();
+                    const alert = document.getElementById('login-alert');
+                    alert.innerText = "❌ " + (data.detail || "Incorrect Username or Password!");
+                    alert.style.display = 'block';
+                }
+            } catch (error) {
+                const alert = document.getElementById('login-alert');
+                alert.innerText = "❌ Server is not responding!";
+                alert.style.display = 'block';
+            }
+        });
+
+        // Handle Signup
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = document.getElementById('signup-user').value;
+            const pass = document.getElementById('signup-pass').value;
+            
+            const response = await fetch(`http://localhost:8000/api/auth/signup?username=${user}&password=${pass}`, {
+                method: 'POST', headers: { 'Accept': 'application/json' }
+            });
+
+            const alert = document.getElementById('signup-alert');
+            alert.style.display = 'block';
+
+            if (response.ok) {
+                alert.innerText = "✅ Account created successfully! Please wait for approval.";
+                alert.className = "alert alert-success mt-3 py-2 text-center alert-msg";
+                setTimeout(() => toggleForm('login'), 2500); 
+            } else {
+                const data = await response.json();
+                alert.innerText = "❌ " + (data.detail || "Error creating account");
+                alert.className = "alert alert-danger mt-3 py-2 text-center alert-msg";
+            }
+        });
+    </script>
+</body>
+</html>
