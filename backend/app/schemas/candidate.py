@@ -23,6 +23,7 @@ class CandidateUpdate(BaseModel):
 # Properties to return to the frontend
 class CandidateResponse(CandidateBase):
     id: int
+    pin: Optional[str] = None  # PIN returned on registration & view
     created_at: datetime
     updated_at: datetime
 

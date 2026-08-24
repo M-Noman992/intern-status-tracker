@@ -1,6 +1,6 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from datetime import date, timedelta
+from datetime import datetime, date
 
 from app.database import get_db
 from app.models.candidate import Candidate
@@ -13,13 +13,16 @@ router = APIRouter(prefix="/api/dashboard", tags=["Dashboard"])
     summary="Get Daily Dashboard Summary",
     description="Retrieves core metrics for the dashboard on a specific date. This includes total active candidates, submission counts, overall average progress, and detailed lists of both missing and submitted intern reports."
 )
-def get_dashboard_summary(date: date, db: Session = Depends(get_db)):
+def get_dashboard_summary(date: str = Query(...), db: Session = Depends(get_db)):
+    # Convert string to date object safely
+    target_date = datetime.strptime(date, "%Y-%m-%d").date()
+    
     # 1. Fetch all active candidates from the database
     active_candidates = db.query(Candidate).filter(Candidate.is_active == True).all()
     total_active = len(active_candidates)
 
     # 2. Fetch submitted statuses for the given date
-    todays_statuses = db.query(DailyStatus).filter(DailyStatus.status_date == date).all()
+    todays_statuses = db.query(DailyStatus).filter(DailyStatus.status_date == target_date).all()
     submitted_today = len(todays_statuses)
 
     # 3. Calculate the overall average progress
@@ -41,16 +44,29 @@ def get_dashboard_summary(date: date, db: Session = Depends(get_db)):
 
     # 5. Format submitted statuses to match the frontend design requirements
     submitted_formatted = []
-    all_cands_dict = {c.id: c for c in db.query(Candidate).all()}
+    
+    # Include all candidates (even inactive ones) just in case they submitted before getting deactivated
+    all_cands = db.query(Candidate).all()
+    all_cands_dict = {c.id: c for c in all_cands}
     
     for status in todays_statuses:
         cand = all_cands_dict.get(status.candidate_id)
+        
+        # Tracking recent activity safely
+        up_time = status.updated_at.isoformat() if status.updated_at else (status.created_at.isoformat() if status.created_at else "")
+        
         submitted_formatted.append({
+            "id": status.id,
             "candidate_id": status.candidate_id,
             "candidate_name": cand.full_name if cand else "Unknown",
             "track": cand.training_track if cand else "Unknown",
             "work_completed": status.work_completed,
-            "completion_percentage": status.completion_percentage
+            "completion_percentage": status.completion_percentage,
+            "topics_learned": status.topics_learned,
+            "blockers": status.blockers,
+            "next_day_plan": status.next_day_plan,
+            "intern_edit_count": getattr(status, 'intern_edit_count', 0),
+            "updated_at": up_time # Added for JS sorting by recent
         })
 
     # Return the complete calculated payload to the frontend
@@ -62,30 +78,3 @@ def get_dashboard_summary(date: date, db: Session = Depends(get_db)):
         "missing_candidates": missing_candidates,
         "submitted_statuses": submitted_formatted
     }
-
-# 2. Weekly Progress Chart API
-@router.get(
-    "/weekly-progress",
-    summary="Get Weekly Progress Analytics",
-    description="Calculates and returns the average completion percentage of all interns over the past 7 days. This endpoint is specifically designed to feed data to the interactive Weekly Progress Chart."
-)
-def get_weekly_progress(db: Session = Depends(get_db)):
-    # Generate a list of dates from 6 days ago up to today (Total 7 days)
-    today_date = date.today()
-    dates = [today_date - timedelta(days=i) for i in range(6, -1, -1)]
-    
-    chart_data = []
-    for d in dates:
-        statuses = db.query(DailyStatus).filter(DailyStatus.status_date == d).all()
-        if statuses:
-            total_prog = sum(s.completion_percentage for s in statuses)
-            avg = round(total_prog / len(statuses))
-        else:
-            avg = 0
-            
-        chart_data.append({
-            "date": d.strftime("%b %d"), # Format date (e.g., "Aug 20")
-            "average_progress": avg
-        })
-        
-    return chart_data

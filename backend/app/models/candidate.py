@@ -11,6 +11,7 @@ class Candidate(Base):
     email = Column(String, unique=True, index=True, nullable=False)
     training_track = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)
+    pin = Column(String, nullable=True)  # Auto-generated 4-digit PIN for Intern Login
     
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))

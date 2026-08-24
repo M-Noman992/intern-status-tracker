@@ -3,7 +3,7 @@ import csv
 from fastapi.responses import StreamingResponse
 from datetime import date
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
@@ -20,10 +20,9 @@ router = APIRouter(prefix="/api/statuses", tags=["Daily Statuses"])
     response_model=DailyStatusResponse, 
     status_code=status.HTTP_201_CREATED,
     summary="Submit Daily Status",
-    description="Records a new daily progress report for a specific candidate. The system ensures that only one status report can be submitted per candidate per day to prevent duplicates."
+    description="Records a new daily progress report for a specific candidate."
 )
 def create_status(status_in: DailyStatusCreate, db: Session = Depends(get_db)):
-    # Check if candidate exists
     candidate = db.query(Candidate).filter(Candidate.id == status_in.candidate_id).first()
     if not candidate:
         raise HTTPException(status_code=404, detail="Candidate not found")
@@ -36,7 +35,6 @@ def create_status(status_in: DailyStatusCreate, db: Session = Depends(get_db)):
         db.refresh(new_status)
         return new_status
     except IntegrityError:
-        # This error occurs when a second status is submitted for the same date (UniqueConstraint)
         db.rollback()
         raise HTTPException(
             status_code=400, 
@@ -47,10 +45,11 @@ def create_status(status_in: DailyStatusCreate, db: Session = Depends(get_db)):
 @router.get(
     "/", 
     response_model=List[DailyStatusResponse],
-    summary="Get Status History (with Filters)",
-    description="Retrieves a list of submitted daily statuses. Supports filtering by specific candidate ID, exact date, or a date range (date_from / date_to)."
+    summary="Get Status History (with Filters & Pagination)"
 )
 def read_statuses(
+    skip: int = 0,
+    limit: int = 10,
     candidate_id: Optional[int] = None,
     status_date: Optional[date] = None,
     date_from: Optional[date] = None,
@@ -59,7 +58,6 @@ def read_statuses(
 ):
     query = db.query(DailyStatus)
     
-    # Applying Filters
     if candidate_id:
         query = query.filter(DailyStatus.candidate_id == candidate_id)
     if status_date:
@@ -69,14 +67,13 @@ def read_statuses(
     if date_to:
         query = query.filter(DailyStatus.status_date <= date_to)
         
-    return query.order_by(DailyStatus.status_date.desc()).all()
+    return query.order_by(DailyStatus.status_date.desc()).offset(skip).limit(limit).all()
 
-# 6. Export Daily Statuses to CSV with Filters & Candidate Name
-# NOTE: This route must be placed above the ID route to prevent FastAPI from treating "export" as a path parameter!
+# 6. Export Daily Statuses to CSV with Filters (CLEANED + TRACK ADDED)
 @router.get(
     "/export/csv",
     summary="Export Daily Statuses to CSV",
-    description="Generates and downloads a CSV report of daily statuses. It automatically applies the selected candidate and date filters so management can download specific reports."
+    description="Generates and downloads a clean CSV report of daily statuses."
 )
 def export_statuses_csv(
     candidate_id: Optional[int] = None,
@@ -84,7 +81,6 @@ def export_statuses_csv(
     to_date: Optional[date] = None,
     db: Session = Depends(get_db)
 ):
-    # Join with the Candidate model to fetch the candidate's name
     query = db.query(DailyStatus).join(Candidate)
     
     if candidate_id:
@@ -99,17 +95,19 @@ def export_statuses_csv(
     output = io.StringIO()
     writer = csv.writer(output)
     
-    # CSV Headers (Replaced Candidate ID with Candidate Name for better readability)
-    writer.writerow(["Status ID", "Candidate Name", "Date", "Completion %", "Work Completed", "Topics Learned", "Blockers", "Next Day Plan"])
+    # NEW HEADERS: Added "Track"
+    writer.writerow(["Status ID", "Candidate Name", "Track", "Date", "Completion %", "Work Completed", "Topics Learned", "Blockers", "Next Day Plan"])
     
     for s in statuses:
-        # Extract the intern's name from relational data
         cand_name = s.candidate.full_name if s.candidate else "Unknown"
+        cand_track = s.candidate.training_track if s.candidate else "Unknown"
         
+        # CLEAN ROW DATA
         writer.writerow([
             s.id,
             cand_name,
-            str(s.status_date), # Convert date to string format for the CSV
+            cand_track,
+            str(s.status_date),
             f"{s.completion_percentage}%",
             s.work_completed,
             s.topics_learned,
@@ -128,8 +126,7 @@ def export_statuses_csv(
 @router.get(
     "/{status_id}", 
     response_model=DailyStatusResponse,
-    summary="Get Single Status by ID",
-    description="Fetch the complete details of a specific daily status report using its unique database ID."
+    summary="Get Single Status by ID"
 )
 def read_status(status_id: int, db: Session = Depends(get_db)):
     db_status = db.query(DailyStatus).filter(DailyStatus.id == status_id).first()
@@ -141,8 +138,7 @@ def read_status(status_id: int, db: Session = Depends(get_db)):
 @router.put(
     "/{status_id}", 
     response_model=DailyStatusResponse,
-    summary="Update a Status Report",
-    description="Modify an existing daily status report. Useful for updating work completed, progress percentage, or adding missing blockers."
+    summary="Update a Status Report"
 )
 def update_status(status_id: int, status_update: DailyStatusUpdate, db: Session = Depends(get_db)):
     db_status = db.query(DailyStatus).filter(DailyStatus.id == status_id).first()
@@ -161,8 +157,7 @@ def update_status(status_id: int, status_update: DailyStatusUpdate, db: Session 
 @router.delete(
     "/{status_id}", 
     status_code=status.HTTP_204_NO_CONTENT,
-    summary="Delete a Status Report",
-    description="Permanently remove a specific daily status report from the system."
+    summary="Delete a Status Report"
 )
 def delete_status(status_id: int, db: Session = Depends(get_db)):
     db_status = db.query(DailyStatus).filter(DailyStatus.id == status_id).first()

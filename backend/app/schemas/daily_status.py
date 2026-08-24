@@ -12,6 +12,9 @@ class DailyStatusBase(BaseModel):
     
     # Validation: strict 0 to 100 limit!
     completion_percentage: int = Field(ge=0, le=100, description="Must be between 0 and 100")
+    
+    # MISSING FIELD ADDED: Track intern edits
+    intern_edit_count: int = 0
 
 class DailyStatusCreate(DailyStatusBase):
     pass
@@ -22,6 +25,7 @@ class DailyStatusUpdate(BaseModel):
     blockers: Optional[str] = None
     next_day_plan: Optional[str] = None
     completion_percentage: Optional[int] = Field(default=None, ge=0, le=100)
+    intern_edit_count: Optional[int] = None
 
 class DailyStatusResponse(DailyStatusBase):
     id: int

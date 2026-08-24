@@ -5,228 +5,323 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Intern Status Tracker | Premium</title>
 
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Animate.css -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    <!-- Custom CSS -->
+    
+    <!-- External CSS link -->
     <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* Premium Hover Effect for Admin Cards */
+        .card-hover-lift {
+            transition: all 0.3s ease;
+        }
+        .card-hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.1) !important;
+        }
+    </style>
 </head>
 <body>
 
-    <!-- Animated Gradient Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-4 animated-navbar">
-        <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold" href="#">
-                <i class="fa-solid fa-rocket fa-bounce me-2"></i> Intern Status Tracker
+        <div class="container-fluid px-4 position-relative d-flex align-items-center" style="min-height: 70px;">
+            <a class="navbar-brand fw-bold mb-0 text-white" href="#" style="z-index: 10;">
+                Intern Status Tracker
             </a>
-            <!-- Premium Translucent Logout Button -->
-            <button onclick="logoutAdmin()" class="btn btn-logout btn-sm px-3 fw-bold">
-                <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
-            </button>
+            
+            <div class="position-absolute start-50 translate-middle-x d-none d-lg-block" style="z-index: 5;">
+                <ul class="nav nav-pills centered-tabs d-flex flex-nowrap" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active fw-semibold text-nowrap px-4" data-bs-toggle="pill" data-bs-target="#dashboard-tab" type="button" role="tab">
+                            <i class="fa-solid fa-chart-line me-2"></i>Dashboard
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold text-nowrap px-4" data-bs-toggle="pill" data-bs-target="#candidates-tab" type="button" role="tab">
+                            <i class="fa-solid fa-user-astronaut me-2"></i>Candidates
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link fw-semibold text-nowrap px-4" data-bs-toggle="pill" data-bs-target="#status-tab" type="button" role="tab">
+                            <i class="fa-solid fa-list-check me-2"></i>Daily Statuses
+                        </button>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- NOTIFICATION BELL & LOGOUT -->
+            <div class="ms-auto d-flex align-items-center" style="z-index: 10;">
+                
+                <!-- Notification Dropdown -->
+                <div class="dropdown me-3 mt-1">
+                    <button class="btn btn-outline-light btn-sm position-relative border-0" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; font-size: 1.2rem;">
+                        <i class="fa-solid fa-bell"></i>
+                        <span id="notif-dot" class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" style="display: none; padding: 5px !important;">
+                            <span class="visually-hidden">New alerts</span>
+                        </span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3" aria-labelledby="notificationDropdown" style="width: 320px; max-height: 350px; overflow-y: auto;" id="notif-list">
+                        <li><h6 class="dropdown-header fw-bold text-primary"><i class="fa-solid fa-calendar-day me-1"></i> Today's Activity</h6></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li id="no-notif-msg"><span class="dropdown-item text-muted small">No new activity today.</span></li>
+                    </ul>
+                </div>
+
+                <button onclick="logoutAdmin()" class="btn btn-outline-light btn-sm px-4 py-2 fw-bold rounded-3">
+                    <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+                </button>
+            </div>
         </div>
     </nav>
 
     <div class="container-fluid px-4 mb-5">
-        <!-- Navigation Tabs -->
-        <ul class="nav nav-pills mb-4 custom-nav-pills animate__animated animate__fadeInDown" id="pills-tab" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#dashboard-tab" type="button" role="tab">
-                    <i class="fa-solid fa-chart-line me-2"></i>Dashboard
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#candidates-tab" type="button" role="tab">
-                    <i class="fa-solid fa-user-astronaut me-2"></i>Candidates
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" data-bs-toggle="pill" data-bs-target="#status-tab" type="button" role="tab">
-                    <i class="fa-solid fa-list-check me-2"></i>Daily Statuses
-                </button>
-            </li>
-        </ul>
-
-        <!-- Tab Contents -->
         <div class="tab-content" id="pills-tabContent">
 
-            <!-- 1. DASHBOARD TAB -->
+            <!-- DASHBOARD TAB -->
             <div class="tab-pane fade show active" id="dashboard-tab" role="tabpanel">
-                <div class="row g-4 mb-4">
-                    <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.1s;">
-                        <div class="card stat-card bg-glass-blue text-white shadow h-100">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="text-uppercase fw-bold mb-1 opacity-75">Active Interns</h6>
-                                    <h2 class="display-5 fw-bold mb-0 drop-shadow" id="dash-total">0</h2>
-                                </div>
-                                <div class="icon-circle"><i class="fa-solid fa-users"></i></div>
-                            </div>
+                <div class="tab-content-wrapper animate__animated animate__fadeIn">
+                    
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 bg-white p-3 rounded-4 shadow-sm border border-light">
+                        <div>
+                            <h5 class="fw-bold mb-1 text-primary"><i class="fa-solid fa-calendar-day me-2"></i>Daily Dashboard Overview</h5>
+                            <p class="text-muted small mb-0">Monitor today's active interns, progress metrics, and submission statuses at a glance.</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mt-3 mt-md-0">
+                            <label class="fw-semibold small text-muted text-nowrap mb-0">Select Date:</label>
+                            <input type="date" id="dashboard-date-picker" class="form-control border-primary form-control-sm" style="width: 160px; border-radius: 8px;">
+                            <button class="btn btn-primary btn-sm px-3 fw-bold" style="border-radius: 8px;" onclick="refreshDashboard()"><i class="fa-solid fa-arrows-rotate me-1"></i> Refresh</button>
                         </div>
                     </div>
-                    <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.2s;">
-                        <div class="card stat-card bg-glass-emerald text-white shadow h-100">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="text-uppercase fw-bold mb-1 opacity-75">Submitted Today</h6>
-                                    <h2 class="display-5 fw-bold mb-0 drop-shadow" id="dash-submitted">0</h2>
-                                </div>
-                                <div class="icon-circle"><i class="fa-solid fa-check-double"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
-                        <div class="card stat-card bg-glass-rose text-white shadow h-100">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="text-uppercase fw-bold mb-1 opacity-75">Missing Today</h6>
-                                    <h2 class="display-5 fw-bold mb-0 drop-shadow" id="dash-missing">0</h2>
-                                </div>
-                                <div class="icon-circle"><i class="fa-solid fa-triangle-exclamation pulse-icon"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-xl-3 col-md-6 animate__animated animate__fadeInUp" style="animation-delay: 0.4s;">
-                        <div class="card stat-card bg-glass-amber text-white shadow h-100">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <h6 class="text-uppercase fw-bold mb-1 opacity-75">Avg Completion</h6>
-                                    <h2 class="display-5 fw-bold mb-0 drop-shadow" id="dash-avg">0%</h2>
-                                </div>
-                                <div class="icon-circle"><i class="fa-solid fa-bolt"></i></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="row animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
-                    <div class="col-md-6 mb-4">
-                        <div class="card custom-card-data shadow-sm border-0 border-top border-danger border-4 h-100">
-                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                                <h5 class="text-danger fw-bold"><i class="fa-solid fa-bell fa-shake me-2"></i>Missing Reports</h5>
+                    <!-- PREMIUM 4-SIDED COLORED BORDER CARDS (Admin Style) -->
+                    <div class="row g-4 mb-4">
+                        <!-- Card 1: Active Interns (Purple Theme) -->
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card shadow-sm h-100 rounded-4 card-hover-lift" style="border: 2px solid #9c2f75; background-color: #ffffff;">
+                                <div class="card-body d-flex justify-content-between align-items-center p-4">
+                                    <div>
+                                        <h6 class="text-uppercase fw-bold mb-2 text-muted" style="font-size: 0.75rem; letter-spacing: 0.8px;">Active Interns</h6>
+                                        <h2 class="fw-bolder mb-0 text-dark" id="dash-total">0</h2>
+                                    </div>
+                                    <div style="width: 52px; height: 52px; background-color: rgba(156, 47, 117, 0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-users fs-4" style="color: #9c2f75;"></i>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle custom-table">
-                                        <thead><tr><th>ID</th><th>Name</th><th>Track</th></tr></thead>
-                                        <tbody id="missing-interns-table">
-                                            <tr><td colspan="3" class="text-center text-muted">Loading data...</td></tr>
-                                        </tbody>
-                                    </table>
+                        </div>
+                        <!-- Card 2: Submitted Selected Date (Orange Theme) -->
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card shadow-sm h-100 rounded-4 card-hover-lift" style="border: 2px solid #f59e0b; background-color: #ffffff;">
+                                <div class="card-body d-flex justify-content-between align-items-center p-4">
+                                    <div>
+                                        <h6 class="text-uppercase fw-bold mb-2 text-muted" style="font-size: 0.75rem; letter-spacing: 0.8px;">Submitted Selected Date</h6>
+                                        <h2 class="fw-bolder mb-0 text-dark" id="dash-submitted">0</h2>
+                                    </div>
+                                    <div style="width: 52px; height: 52px; background-color: rgba(245, 158, 11, 0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-check-double fs-4" style="color: #f59e0b;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 3: Missing Selected Date (Blue Theme) -->
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card shadow-sm h-100 rounded-4 card-hover-lift" style="border: 2px solid #3b82f6; background-color: #ffffff;">
+                                <div class="card-body d-flex justify-content-between align-items-center p-4">
+                                    <div>
+                                        <h6 class="text-uppercase fw-bold mb-2 text-muted" style="font-size: 0.75rem; letter-spacing: 0.8px;">Missing Selected Date</h6>
+                                        <h2 class="fw-bolder mb-0 text-dark" id="dash-missing">0</h2>
+                                    </div>
+                                    <div style="width: 52px; height: 52px; background-color: rgba(59, 130, 246, 0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-triangle-exclamation pulse-icon fs-4" style="color: #3b82f6;"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Card 4: Avg Completion (Green Theme) -->
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card shadow-sm h-100 rounded-4 card-hover-lift" style="border: 2px solid #10b981; background-color: #ffffff;">
+                                <div class="card-body d-flex justify-content-between align-items-center p-4">
+                                    <div>
+                                        <h6 class="text-uppercase fw-bold mb-2 text-muted" style="font-size: 0.75rem; letter-spacing: 0.8px;">Avg Completion</h6>
+                                        <h2 class="fw-bolder mb-0 text-dark" id="dash-avg">0%</h2>
+                                    </div>
+                                    <div style="width: 52px; height: 52px; background-color: rgba(16, 185, 129, 0.1); border-radius: 14px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fa-solid fa-bolt fs-4" style="color: #10b981;"></i>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="col-md-6 mb-4">
-                        <div class="card custom-card-data shadow-sm border-0 border-top border-success border-4 h-100">
-                            <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
-                                <h5 class="text-success fw-bold"><i class="fa-solid fa-list-check me-2"></i>Latest Statuses (Sorted by %)</h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle custom-table">
-                                        <thead><tr><th>Name</th><th>Work Done</th><th>Progress</th></tr></thead>
-                                        <tbody id="submitted-interns-table">
-                                            <tr><td colspan="3" class="text-center text-muted">Loading data...</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Progress Chart Card -->
-                <div class="row mt-4 animate__animated animate__fadeInUp" style="animation-delay: 0.6s;">
-                    <div class="col-12">
-                        <div class="card custom-card-data shadow-sm border-0">
-                            <div class="card-header bg-white pt-4 pb-0 border-bottom-0">
-                                <h5 class="fw-bold text-primary"><i class="fa-solid fa-chart-line me-2"></i>Weekly Average Progress Overview</h5>
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-4 mb-md-0">
+                            <div class="card shadow-sm border-0 border-top border-danger border-4 h-100 rounded-4">
+                                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                    <h5 class="text-danger fw-bold"><i class="fa-solid fa-bell fa-shake me-2"></i>Missing Reports</h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="dash-table-scroll px-3 pb-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle custom-table mb-0">
+                                                <thead><tr><th>ID</th><th>Name</th><th>Track</th></tr></thead>
+                                                <tbody id="missing-interns-table">
+                                                    <tr><td colspan="3" class="text-center py-4"><div class="spinner-border text-danger spinner-border-sm me-2"></div><span class="text-muted small">Loading records...</span></td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="card-body">
-                                <canvas id="weeklyProgressChart" height="80"></canvas>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card shadow-sm border-0 border-top border-success border-4 h-100 rounded-4">
+                                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                                    <h5 class="text-success fw-bold"><i class="fa-solid fa-list-check me-2"></i>Completed Reports</h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="dash-table-scroll px-3 pb-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle custom-table mb-0">
+                                                <thead><tr><th>Name</th><th>Progress</th></tr></thead>
+                                                <tbody id="submitted-interns-table">
+                                                    <tr><td colspan="2" class="text-center py-4"><div class="spinner-border text-success spinner-border-sm me-2"></div><span class="text-muted small">Loading records...</span></td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card shadow-sm border-0 rounded-4">
+                                <div class="card-header bg-white pt-4 pb-0 border-bottom-0">
+                                    <h5 class="fw-bold text-dark"><i class="fa-solid fa-table-list text-primary me-2"></i>Latest Status from Every Candidate (Selected Date)</h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="dash-main-scroll px-3 pb-3">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover align-middle custom-table mb-0">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Date</th>
+                                                        <th>Name / Track</th>
+                                                        <th>Progress</th>
+                                                        <th style="min-width: 150px;">Work Done</th>
+                                                        <th>Topics Learned</th>
+                                                        <th>Blocker</th>
+                                                        <th>Plan for Tomorrow</th>
+                                                        <th>Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="dashboard-full-status-table">
+                                                    <tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary me-2"></div><span class="text-muted">Fetching today's submissions...</span></td></tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow-sm border-0 rounded-4">
+                                <div class="card-header bg-white pt-4 pb-0 border-bottom-0">
+                                    <h5 class="fw-bold text-primary"><i class="fa-solid fa-chart-bar me-2"></i>Daily Candidate Progress</h5>
+                                </div>
+                                <div class="card-body position-relative">
+                                    <h6 id="chart-no-data-msg" class="text-center text-muted py-5" style="display: none;">
+                                        <i class="fa-solid fa-chart-line fs-2 mb-2 opacity-50"></i><br>
+                                        No progress data available for the selected date.
+                                    </h6>
+                                    <canvas id="dailyProgressChart" height="80"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
-            <!-- 2. MANAGE CANDIDATES TAB -->
+            <!-- CANDIDATES TAB -->
             <div class="tab-pane fade" id="candidates-tab" role="tabpanel">
-                <div class="row">
-                    <div class="col-lg-4 mb-4 animate__animated animate__fadeInLeft">
-                        <div class="card custom-card-form shadow-sm h-100 border-0">
-                            <div class="card-body p-4">
-                                <h5 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-user-plus me-2"></i>Register Candidate</h5>
-                                <form id="add-candidate-form">
-                                    <div class="mb-3 form-floating">
-                                        <input type="text" class="form-control" id="cand-name" placeholder="Full Name" required>
-                                        <label>Full Name</label>
-                                    </div>
-                                    <div class="mb-3 form-floating">
-                                        <input type="email" class="form-control" id="cand-email" placeholder="Email" required>
-                                        <label>Email Address</label>
-                                    </div>
-                                    <div class="mb-3 form-floating">
-                                        <input type="text" class="form-control" id="cand-track" list="track-options" placeholder="Select or Type Track..." required>
-                                        <datalist id="track-options">
-                                            <option value="Frontend Development">
-                                            <option value="Backend Development">
-                                            <option value="Fullstack Development">
-                                            <option value="AI/ML">
-                                            <option value="RPA">
-                                            <option value="Digital Marketing">
-                                            <option value=".net">
-                                        </datalist>
-                                        <label>Training Track</label>
-                                    </div>
-                                    <div class="mb-4 form-floating">
-                                        <select class="form-select" id="cand-status" required>
-                                            <option value="true" selected>Active</option>
-                                            <option value="false">Inactive</option>
-                                        </select>
-                                        <label>Account Status</label>
-                                    </div>
-                                    <button type="submit" class="btn btn-gradient w-100 py-3 fw-bold glow-on-hover">Register Intern</button>
-                                </form>
+                <div class="tab-content-wrapper animate__animated animate__fadeIn">
+                    <div class="row">
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow-sm h-100 border-0 rounded-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-user-plus me-2"></i>Register Candidate</h5>
+                                    <form id="add-candidate-form">
+                                        <div class="mb-3 form-floating">
+                                            <input type="text" class="form-control" id="cand-name" placeholder="Full Name" required>
+                                            <label>Full Name <span class="text-danger">*</span></label>
+                                        </div>
+                                        <div class="mb-3 form-floating">
+                                            <input type="email" class="form-control" id="cand-email" placeholder="Email" required>
+                                            <label>Email Address <span class="text-danger">*</span></label>
+                                        </div>
+                                        <div class="mb-3 form-floating">
+                                            <input type="text" class="form-control" id="cand-track" list="track-options" placeholder="Select or Type Track..." required>
+                                            <datalist id="track-options">
+                                                <option value="Frontend Development">
+                                                <option value="Backend Development">
+                                                <option value="Fullstack Development">
+                                                <option value="AI/ML">
+                                                <option value="RPA">
+                                                <option value="Digital Marketing">
+                                                <option value=".net">
+                                            </datalist>
+                                            <label>Training Track <span class="text-danger">*</span></label>
+                                        </div>
+                                        <div class="mb-4 form-floating">
+                                            <select class="form-select" id="cand-status" required>
+                                                <option value="true" selected>Active</option>
+                                                <option value="false">Inactive</option>
+                                            </select>
+                                            <label>Account Status <span class="text-danger">*</span></label>
+                                        </div>
+                                        <button type="submit" class="btn btn-gradient w-100 py-3 fw-bold glow-on-hover rounded-3">Register Intern</button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-lg-8 mb-4 animate__animated animate__fadeInRight">
-                        <div class="card custom-card-data shadow-sm h-100 border-0">
-                            <div class="card-body p-4">
-                                <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-users-rectangle me-2 text-primary"></i>Enrolled Candidates</h5>
+                        <div class="col-lg-8 mb-4">
+                            <div class="card shadow-sm h-100 border-0 rounded-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-users-rectangle me-2 text-primary"></i>Enrolled Candidates</h5>
 
-                                <!-- Search bar aur Export CSV Button sath-sath -->
-                                <div class="d-flex justify-content-between mb-3">
-                                    <div class="input-group me-2">
-                                        <input type="text" id="search-input" class="form-control" placeholder="Search by name or email...">
-                                        <button class="btn btn-outline-primary" onclick="searchCandidates()"><i class="fa-solid fa-search"></i></button>
+                                    <div class="d-flex flex-wrap justify-content-between mb-3 gap-2">
+                                        <div class="input-group" style="max-width: 300px;">
+                                            <input type="text" id="search-input" class="form-control" placeholder="Search by name or email...">
+                                            <button class="btn btn-outline-primary" onclick="searchCandidates()"><i class="fa-solid fa-search"></i></button>
+                                        </div>
+                                        <button class="btn btn-success text-nowrap rounded-3" onclick="exportCSV()">
+                                            <i class="fa-solid fa-file-excel me-1"></i> Export CSV
+                                        </button>
                                     </div>
-                                    <button class="btn btn-success text-nowrap" onclick="exportCSV()">
-                                        <i class="fa-solid fa-file-excel me-1"></i> Export CSV
-                                    </button>
-                                </div>
 
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle custom-table">
-                                        <thead class="table-light text-secondary">
-                                            <tr>
-                                                <th>ID</th><th>Name</th><th>Email</th><th>Track</th><th>Status</th><th>Joined Date</th><th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="candidates-table-body"></tbody>
-                                    </table>
-                                </div>
-                                <!-- Pagination Controls -->
-                                <div class="d-flex justify-content-between align-items-center mt-3">
-                                    <button class="btn btn-sm btn-secondary" id="prev-btn" onclick="changePage(-1)" disabled>Previous</button>
-                                    <span id="page-indicator" class="fw-bold">Page 1</span>
-                                    <button class="btn btn-sm btn-secondary" id="next-btn" onclick="changePage(1)">Next</button>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle custom-table">
+                                            <thead class="table-light text-secondary">
+                                                <tr>
+                                                    <th>ID</th><th>Name</th><th>Email</th><th>Track</th><th>PIN</th><th>Status</th><th>Joined Date</th><th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="candidates-table-body"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <button class="btn btn-sm btn-secondary" id="prev-btn" onclick="changePage(-1)" disabled>Previous</button>
+                                        <span id="page-indicator" class="fw-bold">Page 1</span>
+                                        <button class="btn btn-sm btn-secondary" id="next-btn" onclick="changePage(1)">Next</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -234,109 +329,161 @@
                 </div>
             </div>
 
-            <!-- 3. DAILY STATUSES TAB -->
+            <!-- DAILY STATUSES TAB -->
             <div class="tab-pane fade" id="status-tab" role="tabpanel">
-                <div class="row">
-                    <div class="col-lg-4 mb-4">
-                        <div class="card custom-card-form shadow-sm h-100 border-0 animate__animated animate__zoomIn">
-                            <div class="card-body p-4">
-                                <h5 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-paper-plane me-2"></i>Submit Daily Status</h5>
-                                <form id="add-status-form">
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small text-muted">Select Candidate</label>
-                                        <select class="form-select" id="status-cand-id" required></select>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small text-muted">Date</label>
-                                        <input type="date" class="form-control" id="status-date" required>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small text-muted">Work Completed</label>
-                                        <textarea class="form-control" id="status-work" rows="2" required></textarea>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold small text-muted">Topics Learned</label>
-                                        <input type="text" class="form-control" id="status-topics" required>
-                                    </div>
-                                    <div class="row mb-3">
-                                        <div class="col-6">
-                                            <label class="form-label fw-semibold small text-muted">Progress (0-100%)</label>
-                                            <input type="number" class="form-control" id="status-percent" min="0" max="100" required>
+                <div class="tab-content-wrapper animate__animated animate__fadeIn">
+                    
+                    <div class="row mb-4">
+                        <div class="col-lg-10 mx-auto">
+                            <div class="card shadow-sm border-0 rounded-4">
+                                <div class="card-body p-4 p-md-5">
+                                    <h4 class="fw-bold mb-4 text-gradient"><i class="fa-solid fa-paper-plane me-2"></i>Submit Daily Status</h4>
+                                    <form id="add-status-form">
+                                        <div class="row">
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-semibold small text-muted">Select Candidate <span class="text-danger">*</span></label>
+                                                <select class="form-select border-primary" id="status-cand-id" required></select>
+                                            </div>
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-semibold small text-muted">Date <span class="text-danger">*</span></label>
+                                                <input type="date" class="form-control border-primary" id="status-date" required>
+                                            </div>
+                                            
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-semibold small text-muted">Work Completed <span class="text-danger">*</span></label>
+                                                <textarea class="form-control border-primary" id="status-work" rows="3" required></textarea>
+                                            </div>
+                                            <div class="col-md-6 mb-3 d-flex flex-column">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold small text-muted">Topics Learned <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control border-primary" id="status-topics" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-semibold small text-muted">Next Day Plan <span class="text-danger">*</span></label>
+                                                    <input type="text" class="form-control border-primary" id="status-nextplan" required>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-6 mb-3">
+                                                <label class="form-label fw-semibold small text-muted">Progress (0-100%) <span class="text-danger">*</span></label>
+                                                <input type="number" class="form-control border-primary" id="status-percent" min="0" max="100" required>
+                                            </div>
+                                            <div class="col-md-6 mb-4">
+                                                <label class="form-label fw-semibold small text-muted">Blockers (if any)</label>
+                                                <input type="text" class="form-control border-primary" id="status-blockers" placeholder="None">
+                                            </div>
                                         </div>
-                                        <div class="col-6">
-                                            <label class="form-label fw-semibold small text-muted">Blockers</label>
-                                            <input type="text" class="form-control" id="status-blockers" placeholder="None">
-                                        </div>
-                                    </div>
-                                    <div class="mb-4">
-                                        <label class="form-label fw-semibold small text-muted">Next Day Plan</label>
-                                        <input type="text" class="form-control" id="status-nextplan" required>
-                                    </div>
-                                    <button type="submit" class="btn btn-success-gradient w-100 py-3 fw-bold glow-on-hover">Submit Report</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-8 mb-4">
-                        <div class="card custom-card-data shadow-sm h-100 border-0 animate__animated animate__fadeInRight">
-                            <div class="card-body p-4">
-                                <h5 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Status History & Filters</h5>
-
-                                <div class="row g-3 mb-4 filter-box p-3 rounded-3">
-                                    <div class="col-md-3">
-                                        <label class="form-label fw-bold small text-primary">Candidate</label>
-                                        <select class="form-select border-primary" id="filter-cand-id">
-                                            <option value="">All Candidates</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label fw-bold small text-primary">From Date</label>
-                                        <input type="date" class="form-control border-primary" id="filter-from">
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label class="form-label fw-bold small text-primary">To Date</label>
-                                        <input type="date" class="form-control border-primary" id="filter-to">
-                                    </div>
-                                    
-                                    <!-- Apply aur Export buttons -->
-                                    <div class="col-md-3 d-flex align-items-end gap-2">
-                                        <button class="btn btn-outline-primary w-50 py-2 fw-bold filter-btn" onclick="loadStatuses()">
-                                            <i class="fa-solid fa-filter"></i> Apply
-                                        </button>
-                                        <button class="btn btn-success w-50 py-2 fw-bold" onclick="exportStatusesCSV()">
-                                            <i class="fa-solid fa-file-excel"></i> Export CSV
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div class="table-responsive">
-                                    <table class="table table-hover align-middle custom-table">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Date</th><th>Cand ID</th><th>Progress</th><th>Work Done</th><th>Blocker</th><th>Plan</th><th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="statuses-table-body">
-                                            <!-- JS will inject rows here -->
-                                        </tbody>
-                                    </table>
+                                        <button type="submit" class="btn btn-success-gradient w-100 py-3 fw-bold glow-on-hover rounded-3 mt-2">Submit Report</button>
+                                    </form>
                                 </div>
                             </div>
                         </div>
                     </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow-sm border-0 rounded-4">
+                                <div class="card-body p-4">
+                                    <h5 class="fw-bold mb-4"><i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i>Status History & Filters</h5>
+
+                                    <div class="row g-3 mb-4 bg-light border p-3 rounded-4">
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-bold small text-primary">Candidate</label>
+                                            <select class="form-select border-primary" id="filter-cand-id">
+                                                <option value="">All Candidates</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-bold small text-primary">From Date</label>
+                                            <input type="date" class="form-control border-primary" id="filter-from">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-bold small text-primary">To Date</label>
+                                            <input type="date" class="form-control border-primary" id="filter-to">
+                                        </div>
+                                        
+                                        <div class="col-md-3 d-flex align-items-end gap-2">
+                                            <button class="btn btn-outline-secondary w-50 py-2 fw-bold filter-btn rounded-3" onclick="resetStatusFilters()">
+                                                <i class="fa-solid fa-rotate-left"></i> Reset
+                                            </button>
+                                            <button class="btn btn-primary w-50 py-2 fw-bold filter-btn rounded-3" onclick="resetStatusPage(); loadStatuses();">
+                                                <i class="fa-solid fa-filter"></i> Apply
+                                            </button>
+                                            <button class="btn btn-success w-50 py-2 fw-bold rounded-3" onclick="exportStatusesCSV()">
+                                                <i class="fa-solid fa-file-excel"></i> CSV
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle custom-table">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Name / Track</th>
+                                                    <th>Progress</th>
+                                                    <th>Work Done</th>
+                                                    <th>Topics Learned</th>
+                                                    <th>Blocker</th>
+                                                    <th>Plan</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="statuses-table-body"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-3">
+                                        <button class="btn btn-sm btn-secondary" id="status-prev-btn" onclick="changeStatusPage(-1)" disabled>Previous</button>
+                                        <span id="status-page-indicator" class="fw-bold">Page 1</span>
+                                        <button class="btn btn-sm btn-secondary" id="status-next-btn" onclick="changeStatusPage(1)">Next</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
         </div>
     </div>
 
-    <!-- ============================== -->
+    <!-- NOTIFICATION TOAST CONTAINER -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;" id="toast-container"></div>
+
+    <!-- VIEW STATUS MODAL -->
+    <div class="modal fade" id="viewStatusModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content custom-card-form rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-eye me-2"></i>Status Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-2">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><strong>Candidate:</strong> <span id="view-name" class="text-muted"></span></div>
+                        <div class="col-md-6 mb-3"><strong>Date:</strong> <span id="view-date" class="text-muted"></span></div>
+                        <div class="col-md-12 mb-3"><strong>Progress:</strong> <span id="view-percent" class="badge bg-primary"></span></div>
+                        <div class="col-md-12 mb-3">
+                            <strong>Work Completed:</strong><br>
+                            <p id="view-work" class="text-muted bg-light p-3 border rounded mt-1" style="white-space: pre-wrap;"></p>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <strong>Topics Learned:</strong><br>
+                            <p id="view-topics" class="text-muted bg-light p-3 border rounded mt-1"></p>
+                        </div>
+                        <div class="col-md-6 mb-3"><strong>Blockers:</strong> <span id="view-blockers" class="text-danger"></span></div>
+                        <div class="col-md-6 mb-3"><strong>Plan for Tomorrow:</strong> <span id="view-plan" class="text-muted"></span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- EDIT CANDIDATE MODAL -->
-    <!-- ============================== -->
     <div class="modal fade" id="editCandidateModal" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content custom-card-form">
+            <div class="modal-content custom-card-form rounded-4">
                 <div class="modal-header border-0">
                     <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-user-pen me-2"></i>Edit Candidate</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -372,19 +519,17 @@
                                 <option value="false">Inactive</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Save Changes</button>
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold rounded-3">Save Changes</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- ============================== -->
     <!-- EDIT STATUS MODAL -->
-    <!-- ============================== -->
     <div class="modal fade" id="editStatusModal" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content custom-card-form">
+            <div class="modal-content custom-card-form rounded-4">
                 <div class="modal-header border-0">
                     <h5 class="modal-title fw-bold text-success"><i class="fa-solid fa-pen-to-square me-2"></i>Edit Status</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -396,7 +541,7 @@
                         <input type="hidden" id="edit-status-date">
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Work Completed</label>
-                            <textarea class="form-control" id="edit-status-work" rows="2" required></textarea>
+                            <textarea class="form-control" id="edit-status-work" rows="3" required></textarea>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-semibold">Topics Learned</label>
@@ -416,34 +561,24 @@
                             <label class="form-label fw-semibold">Next Day Plan</label>
                             <input type="text" class="form-control" id="edit-status-nextplan" required>
                         </div>
-                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold">Update Status</button>
+                        <button type="submit" class="btn btn-success w-100 py-2 fw-bold rounded-3">Update Status</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- JavaScript - Auth Logic -->
+    <!-- Scripts -->
     <script>
-        // Redirect to login if token is missing
-        if (!localStorage.getItem('admin_token')) {
-            window.location.href = 'login.html';
-        }
-
-        // Logout function
-        function logoutAdmin() {
-            localStorage.removeItem('admin_token');
-            window.location.href = 'login.html';
-        }
+        if (!localStorage.getItem('admin_token')) window.location.href = 'login.html';
+        function logoutAdmin() { localStorage.removeItem('admin_token'); window.location.href = 'login.html'; }
     </script>
-
-    <!-- Bootstrap & Custom JS -->
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="js/api.js"></script>
-    <script src="js/dashboard.js"></script>
     <script src="js/candidates.js"></script>
     <script src="js/statuses.js"></script>
-    <!-- Chart.js CDN -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/dashboard.js"></script>
 </body>
 </html>

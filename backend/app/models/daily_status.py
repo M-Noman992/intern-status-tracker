@@ -16,6 +16,9 @@ class DailyStatus(Base):
     next_day_plan = Column(Text, nullable=False)
     completion_percentage = Column(Integer, nullable=False)
     
+    # NAYA COLUMN: Track karne ke liye intern ne kitni dafa edit kiya
+    intern_edit_count = Column(Integer, default=0)
+    
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

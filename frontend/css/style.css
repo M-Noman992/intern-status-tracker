@@ -27,7 +27,7 @@ body {
 /* ========================================= */
 /* PREMIUM LOGOUT BUTTON                     */
 /* ========================================= */
-.btn-logout {
+.btn-logout, .btn-outline-light {
     background-color: rgba(255, 255, 255, 0.15);
     color: #ffffff !important;
     border: 1px solid rgba(255, 255, 255, 0.5);
@@ -35,7 +35,7 @@ body {
     backdrop-filter: blur(4px);
     border-radius: 8px;
 }
-.btn-logout:hover {
+.btn-logout:hover, .btn-outline-light:hover {
     background-color: #ffffff;
     color: #135051 !important;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
@@ -68,6 +68,41 @@ body {
     transform: translateY(-2px);
 }
 
+/* Center Tabs (Dashboard/Candidates/Statuses) */
+.centered-tabs {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+.centered-tabs .nav-link {
+    color: rgba(255, 255, 255, 0.7) !important;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    padding: 8px 16px;
+    margin: 0 4px;
+    border: 1px solid transparent;
+}
+.centered-tabs .nav-link:hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+.centered-tabs .nav-link.active {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    font-weight: 600;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.tab-content-wrapper {
+    background-color: #f8f9fc;
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid #e3e6f0;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+
 /* SECTION DIFFERENTIATION */
 .custom-card-form {
     border-radius: 16px;
@@ -86,32 +121,24 @@ body {
 }
 
 /* ========================================= */
-/* THEME COLOR SYNC (Fixes Export, CSV, Badges, Progress Bars) */
+/* THEME COLOR SYNC */
 /* ========================================= */
 .text-primary { color: #196364 !important; }
 .border-primary { border-color: #196364 !important; }
 .btn-primary, .btn-outline-primary:hover { background-color: #196364 !important; border-color: #196364 !important; color: white !important;}
 .btn-outline-primary { color: #196364 !important; border-color: #196364 !important; }
-
-/* Missing Reports Section */
 .text-danger { color: #e11d48 !important; } 
 .border-danger { border-color: #e11d48 !important; }
-
-/* Sync Bootstrap Success to Theme Teal (Export CSV, Active Badges, Progress > 80%) */
 .text-success { color: #196364 !important; } 
 .border-success { border-color: #196364 !important; } 
 .bg-success { background-color: #196364 !important; color: white !important; }
 .btn-success { background-color: #196364 !important; border-color: #196364 !important; color: white !important; }
 .btn-success:hover { background-color: #135051 !important; border-color: #135051 !important; }
-
-/* Sync Bootstrap Warning to Theme Orange (Progress 50-80%) */
 .bg-warning { background-color: #d56a2c !important; color: white !important; }
-
-/* Sync Bootstrap Danger to Theme Crimson (Inactive Badges, Progress < 50%) */
 .bg-danger { background-color: #e11d48 !important; color: white !important; }
 
 /* ========================================= */
-/* Stat Cards - Matching the exact Image     */
+/* Stat Cards */
 /* ========================================= */
 .stat-card {
     border: none;
@@ -125,14 +152,9 @@ body {
     transform: translateY(-5px);
     box-shadow: 0 15px 30px rgba(0,0,0,0.12) !important;
 }
-
-/* Active Interns -> Purple */
 .bg-glass-blue { background: linear-gradient(135deg, #7c225a, #9c2f75); color: white !important; }
-/* Submitted Today -> Orange */
 .bg-glass-emerald { background: linear-gradient(135deg, #d56a2c, #eb8344); color: white !important; }
-/* Missing Today -> Light Blue */
 .bg-glass-rose { background: linear-gradient(135deg, #44a6e2, #65beee); color: white !important; }
-/* Avg Completion -> Lime Green */
 .bg-glass-amber { background: linear-gradient(135deg, #8bc53f, #a2d659); color: white !important; }
 
 .stat-card h6 { color: rgba(255,255,255,0.9) !important; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase; }
@@ -151,7 +173,7 @@ body {
     backdrop-filter: blur(5px);
 }
 
-/* Form Elements */
+/* Form Elements & Buttons */
 .form-control, .form-select {
     border-radius: 10px;
     border: 1px solid #cbd5e1;
@@ -165,8 +187,6 @@ body {
     box-shadow: 0 0 0 4px rgba(25, 99, 100, 0.1);
     background-color: white;
 }
-
-/* Buttons */
 .btn { font-size: 1.05rem; }
 .btn-gradient { background: linear-gradient(135deg, #135051, #1c7373); color: white; border: none; }
 .btn-success-gradient { background: linear-gradient(135deg, #135051, #1c7373); color: white; border: none; }
@@ -183,3 +203,92 @@ body {
 .filter-box { background: #fdfdfc; border: 1px solid #e2e8f0; border-radius: 12px; }
 .progress { background-color: #e2e8f0; border-radius: 50px; }
 .progress-bar { border-radius: 50px; }
+
+/* ========================================= */
+/* DASHBOARD TABLE SCROLL SLIDER             */
+/* ========================================= */
+.dash-table-scroll {
+    max-height: 280px; 
+    overflow-y: auto;
+    border-radius: 0 0 16px 16px;
+}
+.dash-main-scroll {
+    max-height: 350px; 
+    overflow-y: auto;
+}
+.dash-table-scroll::-webkit-scrollbar, .dash-main-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+.dash-table-scroll::-webkit-scrollbar-track, .dash-main-scroll::-webkit-scrollbar-track {
+    background: #f1f5f9; 
+    border-radius: 10px;
+}
+.dash-table-scroll::-webkit-scrollbar-thumb, .dash-main-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1; 
+    border-radius: 10px;
+}
+.dash-table-scroll::-webkit-scrollbar-thumb:hover, .dash-main-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8; 
+}
+.custom-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: #f8f9fa;
+}
+
+/* ========================================= */
+/* LOGIN & AUTH FORMS                        */
+/* ========================================= */
+.auth-container { 
+    display: flex; 
+    justify-content: center; 
+    margin-top: 20px; 
+}
+.auth-card { 
+    width: 100%; 
+    max-width: 440px; 
+    border-radius: 20px; 
+    border: 1px solid #ffffff; 
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06); 
+    background: #ffffff;
+}
+.light-input {
+    background-color: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+    border-radius: 10px !important;
+    font-size: 15px !important;
+    padding: 12px 16px !important;
+}
+.light-input:focus {
+    background-color: #ffffff !important;
+    border-color: #196364 !important;
+    box-shadow: 0 0 0 4px rgba(25, 99, 100, 0.15) !important;
+}
+.light-input::placeholder { color: #94a3b8; font-weight: 400; }
+.switch-link a { color: #196364; cursor: pointer; text-decoration: none; font-weight: 600; transition: 0.3s; }
+.switch-link a:hover { color: #135051; text-decoration: underline; }
+.alert-msg { display: none; font-size: 14px; font-weight: 500; }
+
+.portal-switch-pills {
+    background: white;
+    padding: 6px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    display: inline-flex;
+}
+.portal-switch-pills .nav-link {
+    border-radius: 10px;
+    color: #64748b;
+    font-weight: 600;
+    padding: 10px 20px;
+    transition: all 0.3s;
+    font-size: 1rem;
+}
+.portal-switch-pills .nav-link:hover { color: #196364; background-color: #f1f5f9; }
+.portal-switch-pills .nav-link.active {
+    background: linear-gradient(135deg, #135051, #1c7373);
+    color: #ffffff !important;
+    box-shadow: 0 4px 10px rgba(19, 80, 81, 0.3);
+}
